@@ -234,6 +234,7 @@ export function DashboardOverviewPage() {
             <Button
               size="lg"
               className="shrink-0"
+              aria-expanded={isCreateOpen}
               onClick={() => {
                 setIsCreateOpen(true);
                 setCreateError(null);
@@ -486,7 +487,11 @@ export function DashboardOverviewPage() {
                 Add a destination and dates to start organizing your next trip.
               </p>
               {!overview.readOnly && (
-                <Button className="mt-5" onClick={() => setIsCreateOpen(true)}>
+                <Button
+                  className="mt-5"
+                  aria-expanded={isCreateOpen}
+                  onClick={() => setIsCreateOpen(true)}
+                >
                   <Plus className="h-4 w-4" />
                   Plan your first trip
                 </Button>

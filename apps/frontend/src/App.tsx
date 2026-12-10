@@ -16,8 +16,10 @@ import { LoginPage } from '@/pages/LoginPage';
 import { MyTripsPage } from '@/pages/MyTripsPage';
 import { AdminOverviewPage } from '@/pages/AdminOverviewPage';
 import { RegisterPage } from '@/pages/RegisterPage';
+import { SavedDestinationsPage } from '@/pages/SavedDestinationsPage';
 import { RoleDashboardPage } from '@/pages/RoleDashboardPage';
 import { UnauthorizedPage } from '@/pages/UnauthorizedPage';
+import { UserManagementPage } from '@/pages/UserManagementPage';
 import { useAuthStore } from '@/store/authStore';
 
 export function App() {
@@ -56,6 +58,7 @@ export function App() {
               path="/dashboard/trips/past"
               element={<TravelerTripsPage status="completed" />}
             />
+            <Route path="/dashboard/saved" element={<SavedDestinationsPage />} />
           </Route>
         </Route>
 
@@ -65,6 +68,7 @@ export function App() {
               path="/admin"
               element={<AdminOverviewPage />}
             />
+            <Route path="/admin/users" element={<UserManagementPage />} />
           </Route>
         </Route>
 

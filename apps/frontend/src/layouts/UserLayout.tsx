@@ -1,6 +1,7 @@
 import {
   CalendarDays,
   Compass,
+  Heart,
   History,
   LayoutDashboard,
   LogOut,
@@ -54,7 +55,6 @@ function TravelerNavigationLink({
 
 export function UserLayout() {
   const { user, logout } = useAuthStore();
-
   const navigation: TravelerNavigationItem[] = [
     {
       label: 'Overview',
@@ -71,6 +71,11 @@ export function UserLayout() {
       label: 'Past journeys',
       to: '/dashboard/trips/past',
       icon: History,
+    },
+    {
+      label: 'Saved destinations',
+      to: '/dashboard/saved',
+      icon: Heart,
     },
     {
       label: 'Explore destinations',

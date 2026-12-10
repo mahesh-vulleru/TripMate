@@ -344,7 +344,14 @@ export function DashboardOverviewPage() {
                   required
                   min={today}
                   value={form.startDate}
-                  onChange={(event) => setForm({ ...form, startDate: event.target.value })}
+                  onChange={(event) => {
+                    const startDate = event.target.value;
+                    setForm((current) => ({
+                      ...current,
+                      startDate,
+                      endDate: current.endDate && current.endDate < startDate ? '' : current.endDate,
+                    }));
+                  }}
                 />
               </div>
               <div className="space-y-1.5">

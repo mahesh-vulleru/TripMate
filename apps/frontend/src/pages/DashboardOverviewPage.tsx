@@ -84,10 +84,14 @@ function TripCard({ trip }: { trip: Trip }) {
       <CardContent className="p-5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 space-y-2">
-            <h3 className="truncate font-bold text-charcoal-900">{trip.title}</h3>
+            <h3 className="truncate font-bold text-charcoal-900" title={trip.title}>
+              {trip.title}
+            </h3>
             <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
               <MapPin className="h-4 w-4 shrink-0" />
-              <span className="truncate">{trip.destination}</span>
+              <span className="truncate" title={trip.destination}>
+                {trip.destination}
+              </span>
             </p>
           </div>
           <Badge variant={isUpcoming ? 'default' : 'secondary'}>
@@ -142,10 +146,15 @@ export function DashboardOverviewPage() {
     setSuccessMessage(null);
     setIsSaving(true);
     try {
-      await apiClient.post('/trips', form);
+      const trip = {
+        ...form,
+        title: form.title.trim(),
+        destination: form.destination.trim(),
+      };
+      await apiClient.post('/trips', trip);
       setForm(EMPTY_FORM);
       setIsCreateOpen(false);
-      setSuccessMessage(`${form.title} was added to your trips.`);
+      setSuccessMessage(`${trip.title} was added to your trips.`);
       await loadOverview(false);
     } catch (error) {
       setCreateError(getApiErrorMessage(error, 'Could not save your trip. Please try again.'));
@@ -160,7 +169,10 @@ export function DashboardOverviewPage() {
     overview?.trips
       .filter((trip) => trip.status === 'upcoming')
       .sort((first, second) => first.startDate.localeCompare(second.startDate)) ?? [];
-  const completedTrips = overview?.trips.filter((trip) => trip.status === 'completed').reverse() ?? [];
+  const completedTrips =
+    overview?.trips
+      .filter((trip) => trip.status === 'completed')
+      .sort((first, second) => second.endDate.localeCompare(first.endDate)) ?? [];
 
   if (isLoading && !overview) {
     return (
@@ -234,6 +246,7 @@ export function DashboardOverviewPage() {
             <Button
               size="lg"
               className="shrink-0"
+              aria-expanded={isCreateOpen}
               onClick={() => {
                 setIsCreateOpen(true);
                 setCreateError(null);
@@ -278,8 +291,9 @@ export function DashboardOverviewPage() {
 
       <section aria-label="Trip statistics" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {statCards.map(({ label, value, note, icon: Icon }) => {
+          const isShortcut = label === 'Upcoming' || label === 'Completed';
           const card = (
-            <Card className={label === 'Upcoming' ? 'h-full transition-shadow hover:shadow-md' : ''}>
+            <Card className={isShortcut ? 'h-full transition-shadow hover:shadow-md' : 'h-full'}>
               <CardContent className="flex items-start justify-between gap-3 p-5">
                 <div>
                   <p className="text-sm font-medium text-muted-foreground">{label}</p>
@@ -289,6 +303,9 @@ export function DashboardOverviewPage() {
                   <p className="mt-1 text-xs text-muted-foreground">{note}</p>
                   {label === 'Upcoming' && (
                     <p className="mt-2 text-xs font-semibold text-charcoal-800">View trip list</p>
+                  )}
+                  {label === 'Completed' && (
+                    <p className="mt-2 text-xs font-semibold text-charcoal-800">View past journeys</p>
                   )}
                 </div>
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/20 text-charcoal-900">
@@ -303,6 +320,15 @@ export function DashboardOverviewPage() {
               key={label}
               href="#upcoming-trips-heading"
               aria-label={`Upcoming trips: ${value}. View trip list`}
+              className="block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {card}
+            </a>
+          ) : label === 'Completed' ? (
+            <a
+              key={label}
+              href="#past-journeys"
+              aria-label={`Completed trips: ${value}. View past journeys`}
               className="block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {card}
@@ -332,12 +358,17 @@ export function DashboardOverviewPage() {
                 setCreateError(null);
                 setForm(EMPTY_FORM);
               }}
+              disabled={isSaving}
             >
               <X className="h-4 w-4" />
             </Button>
           </CardHeader>
           <CardContent>
-            <form onSubmit={handleCreateTrip} className="grid gap-4 sm:grid-cols-2">
+            <form
+              onSubmit={handleCreateTrip}
+              aria-busy={isSaving}
+              className="grid gap-4 sm:grid-cols-2"
+            >
               {createError && (
                 <div className="sm:col-span-2" role="alert">
                   <p className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
@@ -487,9 +518,13 @@ export function DashboardOverviewPage() {
                 Add a destination and dates to start organizing your next trip.
               </p>
               {!overview.readOnly && (
-                <Button className="mt-5" onClick={() => setIsCreateOpen(true)}>
+                <Button
+                  className="mt-5"
+                  aria-expanded={isCreateOpen}
+                  onClick={() => setIsCreateOpen(true)}
+                >
                   <Plus className="h-4 w-4" />
-                  Plan your first trip
+                  {overview.stats.totalTrips > 0 ? 'Plan your next trip' : 'Plan your first trip'}
                 </Button>
               )}
             </CardContent>

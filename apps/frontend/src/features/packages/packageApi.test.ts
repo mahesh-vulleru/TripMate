@@ -14,10 +14,10 @@ describe('travel package API client', () => {
       },
     });
 
-    const result = await fetchPackages({ search: 'Kyoto', category: 'cultural', sort: 'price-low', page: 1, limit: 12 });
+    const result = await fetchPackages({ search: 'Kyoto', category: 'cultural', minPrice: 1200, maxPrice: 4000, sort: 'price-low', page: 1, limit: 12 });
 
     expect(get).toHaveBeenCalledWith('/packages', {
-      params: { search: 'Kyoto', category: 'cultural', sort: 'price-low', page: 1, limit: 12 },
+      params: { search: 'Kyoto', category: 'cultural', minPrice: 1200, maxPrice: 4000, sort: 'price-low', page: 1, limit: 12 },
       signal: undefined,
     });
     expect(result.pagination.total).toBe(0);

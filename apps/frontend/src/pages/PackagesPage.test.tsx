@@ -1,11 +1,11 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fetchPackages } from '@/features/packages/packageApi';
+import { fetchPackage, fetchPackages } from '@/features/packages/packageApi';
 import type { TravelPackage } from '@/features/packages/types';
 import { PackagesPage } from './PackagesPage';
 
-vi.mock('@/features/packages/packageApi', () => ({ fetchPackages: vi.fn() }));
+vi.mock('@/features/packages/packageApi', () => ({ fetchPackage: vi.fn(), fetchPackages: vi.fn() }));
 
 const japanPackage: TravelPackage = {
   id: 'package-1', title: '10-Day Japan Cultural Trail', slug: 'japan-cultural-trail',
@@ -20,7 +20,11 @@ function renderPage() {
   return render(<MemoryRouter initialEntries={['/packages']}><Routes><Route path="/packages" element={<PackagesPage />} /><Route path="/packages/:slug" element={<h1>Package details</h1>} /></Routes></MemoryRouter>);
 }
 
-beforeEach(() => vi.mocked(fetchPackages).mockReset().mockResolvedValue(result));
+beforeEach(() => {
+  window.localStorage.clear();
+  vi.mocked(fetchPackages).mockReset().mockResolvedValue(result);
+  vi.mocked(fetchPackage).mockReset().mockResolvedValue(japanPackage);
+});
 
 describe('PackagesPage', () => {
   it('renders persisted package content and opens package details', async () => {
@@ -36,13 +40,17 @@ describe('PackagesPage', () => {
 
   it('passes category and search filters to the API', async () => {
     renderPage();
+    expect(screen.getByRole('heading', { name: 'Travel Categories' })).toBeInTheDocument();
     await screen.findByText(japanPackage.title);
-    fireEvent.click(screen.getByRole('button', { name: 'Cultural' }));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Cultural' })[0]);
     expect(await screen.findByText(japanPackage.title)).toBeInTheDocument();
     expect(fetchPackages).toHaveBeenLastCalledWith(expect.objectContaining({ category: 'cultural' }), expect.any(AbortSignal));
     fireEvent.change(screen.getByPlaceholderText('Search packages or destinations'), { target: { value: 'Japan' } });
     expect(await screen.findByText(japanPackage.title)).toBeInTheDocument();
     expect(fetchPackages).toHaveBeenLastCalledWith(expect.objectContaining({ search: 'Japan', category: 'cultural' }), expect.any(AbortSignal));
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'Minimum price' }), { target: { value: '1500' } });
+    expect(await screen.findByText(japanPackage.title)).toBeInTheDocument();
+    expect(fetchPackages).toHaveBeenLastCalledWith(expect.objectContaining({ minPrice: 1500 }), expect.any(AbortSignal));
   });
 
   it('renders empty and retryable error states', async () => {
@@ -52,5 +60,17 @@ describe('PackagesPage', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('API unavailable');
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
     expect(await screen.findByText(japanPackage.title)).toBeInTheDocument();
+  });
+
+  it('saves a package and loads its persisted details in the saved list', async () => {
+    renderPage();
+    expect(await screen.findByText(japanPackage.title)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: `Save ${japanPackage.title} to saved packages` }));
+    expect(window.localStorage.getItem('tripmate_saved_packages')).toBe('["japan-cultural-trail"]');
+    fireEvent.click(screen.getByRole('button', { name: /Saved packages \(1\)/ }));
+    expect(await screen.findByText(japanPackage.title)).toBeInTheDocument();
+    expect(fetchPackage).toHaveBeenCalledWith(japanPackage.slug, expect.any(AbortSignal));
+    fireEvent.click(screen.getByRole('button', { name: `Remove ${japanPackage.title} from saved packages` }));
+    expect(await screen.findByText('No saved packages yet')).toBeInTheDocument();
   });
 });

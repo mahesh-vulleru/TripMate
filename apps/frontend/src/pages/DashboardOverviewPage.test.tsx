@@ -62,8 +62,21 @@ describe('DashboardOverviewPage', () => {
 
     expect(await screen.findByText('Welcome back, Taylor')).toBeInTheDocument();
     expect(screen.getByText('Your next adventure starts here')).toBeInTheDocument();
+    expect(screen.getByText('No past journeys yet')).toBeInTheDocument();
+    expect(document.getElementById('dashboard-overview')).toBeInTheDocument();
+    expect(document.getElementById('upcoming-trips')).toBeInTheDocument();
+    expect(document.getElementById('past-journeys')).toBeInTheDocument();
     expect(within(screen.getByRole('region', { name: 'Trip statistics' })).getAllByText('0')).toHaveLength(4);
+    expect(screen.getByRole('link', { name: 'Upcoming trips: 0. View trip list' })).toHaveAttribute('href', '#upcoming-trips-heading');
     expect(apiGet).toHaveBeenCalledWith('/trips/overview');
+  });
+
+  it('opens the AI trip planner on demand', async () => {
+    apiGet.mockResolvedValueOnce(response(emptyOverview));
+    render(<DashboardOverviewPage />);
+    await screen.findByText('Welcome back, Taylor');
+    fireEvent.click(screen.getByRole('button', { name: 'Open AI trip planner' }));
+    expect(screen.getByText('AI Trip Planner')).toBeInTheDocument();
   });
 
   it('creates a trip and refreshes the overview with the saved record', async () => {

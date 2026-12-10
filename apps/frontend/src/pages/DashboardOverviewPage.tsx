@@ -76,6 +76,7 @@ function getTripDurationDays(startDate: string, endDate: string): number {
 
 function TripCard({ trip }: { trip: Trip }) {
   const isUpcoming = trip.status === 'upcoming';
+  const durationDays = getTripDurationDays(trip.startDate, trip.endDate);
 
   return (
     <Card className="h-full overflow-hidden">
@@ -99,7 +100,7 @@ function TripCard({ trip }: { trip: Trip }) {
         </div>
         <p className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
           <Clock3 className="h-4 w-4 text-gold-600" />
-          {getTripDurationDays(trip.startDate, trip.endDate)} days
+          {durationDays} {durationDays === 1 ? 'day' : 'days'}
         </p>
       </CardContent>
     </Card>

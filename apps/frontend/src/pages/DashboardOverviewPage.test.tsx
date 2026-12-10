@@ -136,6 +136,43 @@ describe('DashboardOverviewPage', () => {
     ).toEqual(['Sooner trip', 'Later trip']);
   });
 
+  it('shows the most recently completed trips first', async () => {
+    apiGet.mockResolvedValueOnce(
+      response({
+        ...emptyOverview,
+        trips: [
+          {
+            ...savedTrip,
+            id: 'recent-trip',
+            title: 'Recent journey',
+            startDate: '2099-05-10',
+            endDate: '2099-05-15',
+            status: 'completed',
+          },
+          {
+            ...savedTrip,
+            id: 'older-trip',
+            title: 'Older journey',
+            startDate: '2099-02-10',
+            endDate: '2099-02-15',
+            status: 'completed',
+          },
+        ],
+        stats: { totalTrips: 2, upcomingTrips: 0, completedTrips: 2, destinations: 2 },
+        nextDeparture: null,
+      })
+    );
+
+    render(<DashboardOverviewPage />);
+    await screen.findByText('Recent journey');
+
+    expect(
+      within(screen.getByRole('region', { name: 'Past journeys' }))
+        .getAllByRole('heading', { level: 3 })
+        .map((heading) => heading.textContent)
+    ).toEqual(['Recent journey', 'Older journey']);
+  });
+
   it('uses the singular day label for a one-day trip', async () => {
     apiGet.mockResolvedValueOnce(
       response({

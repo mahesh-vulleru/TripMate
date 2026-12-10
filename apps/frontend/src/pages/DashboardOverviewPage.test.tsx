@@ -62,6 +62,10 @@ describe('DashboardOverviewPage', () => {
 
     expect(await screen.findByText('Welcome back, Taylor')).toBeInTheDocument();
     expect(screen.getByText('Your next adventure starts here')).toBeInTheDocument();
+    expect(screen.getByText('No past journeys yet')).toBeInTheDocument();
+    expect(document.getElementById('dashboard-overview')).toBeInTheDocument();
+    expect(document.getElementById('upcoming-trips')).toBeInTheDocument();
+    expect(document.getElementById('past-journeys')).toBeInTheDocument();
     expect(within(screen.getByRole('region', { name: 'Trip statistics' })).getAllByText('0')).toHaveLength(4);
     expect(apiGet).toHaveBeenCalledWith('/trips/overview');
   });

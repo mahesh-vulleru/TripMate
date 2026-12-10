@@ -185,7 +185,7 @@ export function DashboardOverviewPage() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-8">
-      <section className="relative overflow-hidden rounded-3xl bg-charcoal-900 px-6 py-7 text-cream-50 shadow-lg sm:px-8 sm:py-9">
+      <section id="dashboard-overview" className="relative scroll-mt-6 overflow-hidden rounded-3xl bg-charcoal-900 px-6 py-7 text-cream-50 shadow-lg sm:px-8 sm:py-9">
         <div className="pointer-events-none absolute -right-12 -top-20 h-64 w-64 rounded-full border-[36px] border-gold-500/15" />
         <div className="relative flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-2xl space-y-3">
@@ -390,7 +390,7 @@ export function DashboardOverviewPage() {
         </Card>
       )}
 
-      <section className="space-y-4" aria-labelledby="upcoming-trips-heading">
+      <section id="upcoming-trips" className="scroll-mt-6 space-y-4" aria-labelledby="upcoming-trips-heading">
         <div className="flex items-end justify-between gap-3">
           <div>
             <h2 id="upcoming-trips-heading" className="text-xl font-bold tracking-tight text-charcoal-900">
@@ -430,19 +430,26 @@ export function DashboardOverviewPage() {
         )}
       </section>
 
-      {completedTrips.length > 0 && (
-        <section className="space-y-4" aria-labelledby="completed-trips-heading">
+      <section id="past-journeys" className="scroll-mt-6 space-y-4" aria-labelledby="completed-trips-heading">
           <div>
             <h2 id="completed-trips-heading" className="text-xl font-bold tracking-tight text-charcoal-900">
               Past journeys
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">A little inspiration from where you&apos;ve been.</p>
           </div>
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {completedTrips.map((trip) => <TripCard key={trip.id} trip={trip} />)}
-          </div>
-        </section>
-      )}
+          {completedTrips.length > 0 ? (
+            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+              {completedTrips.map((trip) => <TripCard key={trip.id} trip={trip} />)}
+            </div>
+          ) : (
+            <Card className="border-dashed">
+              <CardContent className="px-6 py-8 text-center">
+                <h3 className="font-semibold text-charcoal-900">No past journeys yet</h3>
+                <p className="mt-1 text-sm text-muted-foreground">Completed trips will appear here after you travel.</p>
+              </CardContent>
+            </Card>
+          )}
+      </section>
     </div>
   );
 }

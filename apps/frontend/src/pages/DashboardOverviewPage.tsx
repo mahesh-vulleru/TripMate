@@ -155,7 +155,10 @@ export function DashboardOverviewPage() {
 
   const today = new Date().toISOString().slice(0, 10);
   const firstName = user?.name.trim().split(/\s+/)[0] ?? 'traveler';
-  const upcomingTrips = overview?.trips.filter((trip) => trip.status === 'upcoming') ?? [];
+  const upcomingTrips =
+    overview?.trips
+      .filter((trip) => trip.status === 'upcoming')
+      .sort((first, second) => first.startDate.localeCompare(second.startDate)) ?? [];
   const completedTrips = overview?.trips.filter((trip) => trip.status === 'completed').reverse() ?? [];
 
   if (isLoading && !overview) {

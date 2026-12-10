@@ -1,5 +1,6 @@
 import { Compass, Sparkles } from 'lucide-react';
 import { Link, Outlet } from 'react-router-dom';
+import { BackToTopButton } from '@/components/ui/BackToTopButton';
 import { Button } from '@/components/ui/Button';
 import { getDashboardPathForRole, useAuthStore } from '@/store/authStore';
 
@@ -77,6 +78,8 @@ export function PublicLayout() {
       <main className="flex-1">
         <Outlet />
       </main>
+
+      <BackToTopButton />
 
       <footer className="border-t border-border bg-cream-100 py-6 text-center text-xs text-muted-foreground">
         © {new Date().getFullYear()} TripMate. Built for seamless travel planning.

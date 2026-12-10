@@ -67,7 +67,42 @@ describe('DashboardOverviewPage', () => {
     expect(document.getElementById('upcoming-trips')).toBeInTheDocument();
     expect(document.getElementById('past-journeys')).toBeInTheDocument();
     expect(within(screen.getByRole('region', { name: 'Trip statistics' })).getAllByText('0')).toHaveLength(4);
+    expect(screen.getByRole('link', { name: 'Upcoming trips: 0. View trip list' })).toHaveAttribute('href', '#upcoming-trips-heading');
     expect(apiGet).toHaveBeenCalledWith('/trips/overview');
+  });
+
+  it('opens the AI trip planner on demand', async () => {
+    apiGet.mockResolvedValueOnce(response(emptyOverview));
+    render(<DashboardOverviewPage />);
+    await screen.findByText('Welcome back, Taylor');
+    fireEvent.click(screen.getByRole('button', { name: 'Open AI trip planner' }));
+    expect(screen.getByText('AI Trip Planner')).toBeInTheDocument();
+  });
+
+  it('clears an unsaved trip draft when the form is closed', async () => {
+    apiGet.mockResolvedValueOnce(response(emptyOverview));
+    render(<DashboardOverviewPage />);
+    await screen.findByText('Your next adventure starts here');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Plan a trip' }));
+    fireEvent.change(screen.getByLabelText('Trip name'), { target: { value: 'Draft trip' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Close trip form' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Plan a trip' }));
+
+    expect(screen.getByLabelText('Trip name')).toHaveValue('');
+  });
+
+  it('clears the end date when it becomes earlier than the new start date', async () => {
+    apiGet.mockResolvedValueOnce(response(emptyOverview));
+    render(<DashboardOverviewPage />);
+    await screen.findByText('Your next adventure starts here');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Plan a trip' }));
+    fireEvent.change(screen.getByLabelText('Start date'), { target: { value: '2099-04-10' } });
+    fireEvent.change(screen.getByLabelText('End date'), { target: { value: '2099-04-15' } });
+    fireEvent.change(screen.getByLabelText('Start date'), { target: { value: '2099-04-20' } });
+
+    expect(screen.getByLabelText('End date')).toHaveValue('');
   });
 
   it('creates a trip and refreshes the overview with the saved record', async () => {
@@ -109,6 +144,7 @@ describe('DashboardOverviewPage', () => {
     });
     expect(await screen.findByText('Kyoto getaway')).toBeInTheDocument();
     expect(screen.getByText('Kyoto, Japan')).toBeInTheDocument();
+    expect(screen.getByText('6 days')).toBeInTheDocument();
     expect(screen.getByText('Kyoto getaway was added to your trips.')).toBeInTheDocument();
   });
 

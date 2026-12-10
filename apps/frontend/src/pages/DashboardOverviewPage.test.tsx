@@ -130,6 +130,24 @@ describe('DashboardOverviewPage', () => {
     expect(screen.getByLabelText('Trip name')).toHaveValue('');
   });
 
+  it('disables closing the form while a trip is saving', async () => {
+    apiGet.mockResolvedValueOnce(response(emptyOverview));
+    apiPost.mockReturnValueOnce(new Promise(() => {}));
+    const { unmount } = render(<DashboardOverviewPage />);
+    await screen.findByText('Your next adventure starts here');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Plan a trip' }));
+    fireEvent.change(screen.getByLabelText('Trip name'), { target: { value: 'Summer trip' } });
+    fireEvent.change(screen.getByLabelText('Destination'), { target: { value: 'Kyoto, Japan' } });
+    fireEvent.change(screen.getByLabelText('Start date'), { target: { value: '2099-04-10' } });
+    fireEvent.change(screen.getByLabelText('End date'), { target: { value: '2099-04-15' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save trip' }));
+
+    await screen.findByText('Saving trip...');
+    expect(screen.getByRole('button', { name: 'Close trip form' })).toBeDisabled();
+    unmount();
+  });
+
   it('clears the end date when it becomes earlier than the new start date', async () => {
     apiGet.mockResolvedValueOnce(response(emptyOverview));
     render(<DashboardOverviewPage />);

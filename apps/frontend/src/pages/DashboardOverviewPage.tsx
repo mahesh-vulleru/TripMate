@@ -332,6 +332,7 @@ export function DashboardOverviewPage() {
                 setCreateError(null);
                 setForm(EMPTY_FORM);
               }}
+              disabled={isSaving}
             >
               <X className="h-4 w-4" />
             </Button>

@@ -79,6 +79,24 @@ describe('DashboardOverviewPage', () => {
     expect(screen.getByText('AI Trip Planner')).toBeInTheDocument();
   });
 
+  it('announces whether the trip form is expanded from both plan buttons', async () => {
+    apiGet.mockResolvedValueOnce(response(emptyOverview));
+    render(<DashboardOverviewPage />);
+    await screen.findByText('Your next adventure starts here');
+
+    const planButtons = [
+      screen.getByRole('button', { name: 'Plan a trip' }),
+      screen.getByRole('button', { name: 'Plan your first trip' }),
+    ];
+    expect(planButtons[0]).toHaveAttribute('aria-expanded', 'false');
+    expect(planButtons[1]).toHaveAttribute('aria-expanded', 'false');
+
+    fireEvent.click(planButtons[1]);
+
+    expect(planButtons[0]).toHaveAttribute('aria-expanded', 'true');
+    expect(planButtons[1]).toHaveAttribute('aria-expanded', 'true');
+  });
+
   it('shows upcoming trips in departure-date order', async () => {
     apiGet.mockResolvedValueOnce(
       response({

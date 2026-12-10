@@ -74,6 +74,19 @@ describe('DashboardOverviewPage', () => {
     expect(screen.getByText('AI Trip Planner')).toBeInTheDocument();
   });
 
+  it('clears an unsaved trip draft when the form is closed', async () => {
+    apiGet.mockResolvedValueOnce(response(emptyOverview));
+    render(<DashboardOverviewPage />);
+    await screen.findByText('Your next adventure starts here');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Plan a trip' }));
+    fireEvent.change(screen.getByLabelText('Trip name'), { target: { value: 'Draft trip' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Close trip form' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Plan a trip' }));
+
+    expect(screen.getByLabelText('Trip name')).toHaveValue('');
+  });
+
   it('creates a trip and refreshes the overview with the saved record', async () => {
     apiGet
       .mockResolvedValueOnce(response(emptyOverview))

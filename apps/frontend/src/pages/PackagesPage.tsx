@@ -6,7 +6,8 @@ import { Button } from '@/components/ui/Button';
 import { Card, CardContent } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
 import { PackageCard } from '@/features/packages/PackageCard';
-import { fetchPackages } from '@/features/packages/packageApi';
+import { fetchPackage, fetchPackages } from '@/features/packages/packageApi';
+import { getSavedPackageSlugs, subscribeToSavedPackages } from '@/features/packages/savedPackages';
 import type { DestinationCategory } from '@/features/explore/types';
 import type { PackageSort, TravelPackage } from '@/features/packages/types';
 import { getApiErrorMessage } from '@/lib/api';
@@ -26,6 +27,32 @@ export function PackagesPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [retry, setRetry] = useState(0);
+  const [showSaved, setShowSaved] = useState(false);
+  const [savedSlugs, setSavedSlugs] = useState<string[]>(getSavedPackageSlugs);
+  const [savedPackages, setSavedPackages] = useState<TravelPackage[]>([]);
+  const [savedLoading, setSavedLoading] = useState(false);
+  const [savedError, setSavedError] = useState<string | null>(null);
+
+  useEffect(() => subscribeToSavedPackages(() => setSavedSlugs(getSavedPackageSlugs())), []);
+
+  useEffect(() => {
+    if (!showSaved) return;
+    const controller = new AbortController();
+    setSavedLoading(true);
+    setSavedError(null);
+    if (savedSlugs.length === 0) {
+      setSavedPackages([]);
+      setSavedLoading(false);
+      return () => controller.abort();
+    }
+    void Promise.all(savedSlugs.map((slug) => fetchPackage(slug, controller.signal)))
+      .then(setSavedPackages)
+      .catch((reason: unknown) => {
+        if (!controller.signal.aborted) setSavedError(getApiErrorMessage(reason, 'Unable to load saved packages'));
+      })
+      .finally(() => { if (!controller.signal.aborted) setSavedLoading(false); });
+    return () => controller.abort();
+  }, [showSaved, savedSlugs]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -80,6 +107,10 @@ export function PackagesPage() {
       </section>
 
       <section className="mt-9 space-y-6" aria-labelledby="package-results-heading">
+        <div className="flex flex-wrap gap-2" aria-label="Package list">
+          <Button type="button" variant={showSaved ? 'outline' : 'default'} aria-pressed={!showSaved} onClick={() => setShowSaved(false)}>All packages</Button>
+          <Button type="button" variant={showSaved ? 'default' : 'outline'} aria-pressed={showSaved} onClick={() => setShowSaved(true)}>Saved packages ({savedSlugs.length})</Button>
+        </div>
         <div className="grid gap-3 rounded-xl border border-border bg-card p-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_auto_auto]">
           <label className="relative block"><span className="sr-only">Search packages or destinations</span><Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-muted-foreground" /><Input className="pl-9" placeholder="Search packages or destinations" value={search} onChange={(event) => updateParam('q', event.target.value)} /></label>
           <label><span className="sr-only">Package category</span><select aria-label="Package category" value={category} onChange={(event) => updateParam('category', event.target.value)} className="h-10 w-full rounded-lg border border-input bg-card px-3 text-sm sm:min-w-44"><option value="">All categories</option>{categories.slice(1).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
@@ -91,7 +122,11 @@ export function PackagesPage() {
 
         <div className="flex items-end justify-between gap-4"><div><h2 id="package-results-heading" className="text-2xl font-bold text-charcoal-900">Find your next journey</h2><p className="mt-1 text-sm text-muted-foreground">{isLoading ? 'Loading packages…' : `${total} package${total === 1 ? '' : 's'} available`}</p></div>{(search || category || sort !== 'featured') && <Button variant="ghost" size="sm" onClick={() => setSearchParams({}, { replace: true })}>Clear filters</Button>}</div>
 
-        {isLoading ? <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" role="status" aria-label="Loading travel packages">{Array.from({ length: 3 }, (_, index) => <div key={index} className="animate-pulse overflow-hidden rounded-xl border border-border bg-card"><div className="h-56 bg-cream-200" /><div className="space-y-3 p-5"><div className="h-5 w-2/3 rounded bg-cream-200" /><div className="h-4 w-full rounded bg-cream-200" /></div></div>)}</div>
+        {showSaved ? savedLoading ? <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" role="status" aria-label="Loading saved packages">{Array.from({ length: 2 }, (_, index) => <div key={index} className="animate-pulse rounded-xl border border-border bg-card p-6"><div className="h-5 w-2/3 rounded bg-cream-200" /></div>)}</div>
+          : savedError ? <Card><CardContent className="py-12 text-center"><p role="alert" className="text-sm text-destructive">{savedError}</p><Button className="mt-3" variant="outline" onClick={() => setSavedSlugs([...savedSlugs])}>Try again</Button></CardContent></Card>
+            : savedPackages.length === 0 ? <Card><CardContent className="py-12 text-center"><h3 className="text-lg font-bold text-charcoal-900">No saved packages yet</h3><p className="mt-2 text-sm text-muted-foreground">Save a package to keep it handy for later.</p></CardContent></Card>
+              : <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{savedPackages.map((travelPackage) => <PackageCard key={travelPackage.id} travelPackage={travelPackage} />)}</div>
+          : isLoading ? <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" role="status" aria-label="Loading travel packages">{Array.from({ length: 3 }, (_, index) => <div key={index} className="animate-pulse overflow-hidden rounded-xl border border-border bg-card"><div className="h-56 bg-cream-200" /><div className="space-y-3 p-5"><div className="h-5 w-2/3 rounded bg-cream-200" /><div className="h-4 w-full rounded bg-cream-200" /></div></div>)}</div>
           : error ? <Card><CardContent className="flex flex-col items-center gap-3 py-14 text-center"><AlertCircle className="h-8 w-8 text-destructive" /><h3 className="font-semibold text-charcoal-900">We could not load travel packages</h3><p role="alert" className="text-sm text-muted-foreground">{error}</p><Button variant="outline" onClick={() => setRetry((value) => value + 1)}>Try again</Button></CardContent></Card>
             : packages.length === 0 ? <Card><CardContent className="py-14 text-center"><h3 className="text-lg font-bold text-charcoal-900">No packages match those filters</h3><p className="mt-2 text-sm text-muted-foreground">Try another category or search term.</p><Button className="mt-4" variant="outline" onClick={() => setSearchParams({}, { replace: true })}>Clear filters</Button></CardContent></Card>
               : <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{packages.map((travelPackage) => <PackageCard key={travelPackage.id} travelPackage={travelPackage} />)}</div>}

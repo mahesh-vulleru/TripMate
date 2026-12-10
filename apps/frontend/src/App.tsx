@@ -6,6 +6,7 @@ import { PartnerLayout } from '@/layouts/PartnerLayout';
 import { PublicLayout } from '@/layouts/PublicLayout';
 import { UserLayout } from '@/layouts/UserLayout';
 import { HomePage } from '@/pages/HomePage';
+import { DashboardOverviewPage } from '@/pages/DashboardOverviewPage';
 import { DestinationDetailPage } from '@/pages/DestinationDetailPage';
 import { ExplorePage } from '@/pages/ExplorePage';
 import { PackagesPage } from '@/pages/PackagesPage';
@@ -42,13 +43,7 @@ export function App() {
           <Route element={<UserLayout />}>
             <Route
               path="/dashboard"
-              element={
-                <RoleDashboardPage
-                  title="User Dashboard"
-                  description="Manage your trips, itineraries, bookings, and travel expenses."
-                  roleKey="user"
-                />
-              }
+              element={<DashboardOverviewPage />}
             />
           </Route>
         </Route>

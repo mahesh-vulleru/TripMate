@@ -1,6 +1,16 @@
 import type { DemoLoginInput } from '../auth/auth.schema.js';
 
-export const DEMO_USER_TRIPS = [
+export interface DemoTrip {
+  id: string;
+  title: string;
+  destination: string;
+  startDate: string;
+  endDate: string;
+  dates: string;
+  status: 'Upcoming' | 'Completed';
+}
+
+export const DEMO_USER_TRIPS: DemoTrip[] = [
   {
     id: 'trip-1',
     title: 'Kyoto Autumn Escape',

@@ -187,7 +187,10 @@ export function DashboardOverviewPage() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-8">
-      <section className="relative overflow-hidden rounded-3xl bg-charcoal-900 px-6 py-7 text-cream-50 shadow-lg sm:px-8 sm:py-9">
+      <section
+        id="dashboard-overview"
+        className="relative scroll-mt-6 overflow-hidden rounded-3xl bg-charcoal-900 px-6 py-7 text-cream-50 shadow-lg sm:px-8 sm:py-9"
+      >
         <div className="pointer-events-none absolute -right-12 -top-20 h-64 w-64 rounded-full border-[36px] border-gold-500/15" />
         <div className="relative flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-2xl space-y-3">
@@ -236,7 +239,10 @@ export function DashboardOverviewPage() {
       )}
 
       {loadError && (
-        <div className="flex flex-col gap-3 rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive sm:flex-row sm:items-center sm:justify-between" role="alert">
+        <div
+          className="flex flex-col gap-3 rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive sm:flex-row sm:items-center sm:justify-between"
+          role="alert"
+        >
           <span>{loadError}</span>
           <Button variant="outline" size="sm" onClick={() => void loadOverview()}>
             <RefreshCw className="h-4 w-4" />
@@ -246,7 +252,10 @@ export function DashboardOverviewPage() {
       )}
 
       {successMessage && (
-        <div className="flex items-center gap-2 rounded-xl border border-green-700/20 bg-green-700/5 px-4 py-3 text-sm text-green-800" role="status">
+        <div
+          className="flex items-center gap-2 rounded-xl border border-green-700/20 bg-green-700/5 px-4 py-3 text-sm text-green-800"
+          role="status"
+        >
           <CheckCircle2 className="h-4 w-4 shrink-0" />
           {successMessage}
         </div>
@@ -263,7 +272,9 @@ export function DashboardOverviewPage() {
                     {value}
                   </p>
                   <p className="mt-1 text-xs text-muted-foreground">{note}</p>
-                  {label === 'Upcoming' && <p className="mt-2 text-xs font-semibold text-charcoal-800">View trip list</p>}
+                  {label === 'Upcoming' && (
+                    <p className="mt-2 text-xs font-semibold text-charcoal-800">View trip list</p>
+                  )}
                 </div>
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/20 text-charcoal-900">
                   <Icon className="h-5 w-5" />
@@ -408,13 +419,23 @@ export function DashboardOverviewPage() {
         </Card>
       )}
 
-      <section className="space-y-4" aria-labelledby="upcoming-trips-heading">
+      <section
+        id="upcoming-trips"
+        className="scroll-mt-6 space-y-4"
+        aria-labelledby="upcoming-trips-heading"
+      >
         <div className="flex items-end justify-between gap-3">
           <div>
-            <h2 id="upcoming-trips-heading" tabIndex={-1} className="text-xl font-bold tracking-tight text-charcoal-900">
+            <h2
+              id="upcoming-trips-heading"
+              tabIndex={-1}
+              className="text-xl font-bold tracking-tight text-charcoal-900"
+            >
               Upcoming trips
             </h2>
-            <p className="mt-1 text-sm text-muted-foreground">Your next adventures, all in one place.</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Your next adventures, all in one place.
+            </p>
           </div>
           {isLoading && (
             <span className="flex items-center gap-1.5 text-xs text-muted-foreground" role="status">
@@ -425,7 +446,9 @@ export function DashboardOverviewPage() {
         </div>
         {upcomingTrips.length ? (
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {upcomingTrips.map((trip) => <TripCard key={trip.id} trip={trip} />)}
+            {upcomingTrips.map((trip) => (
+              <TripCard key={trip.id} trip={trip} />
+            ))}
           </div>
         ) : (
           <Card className="border-dashed">
@@ -433,7 +456,9 @@ export function DashboardOverviewPage() {
               <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/20 text-charcoal-900">
                 <Compass className="h-6 w-6" />
               </span>
-              <h3 className="mt-4 font-bold text-charcoal-900">Your next adventure starts here</h3>
+              <h3 className="mt-4 font-bold text-charcoal-900">
+                Your next adventure starts here
+              </h3>
               <p className="mt-1 max-w-md text-sm text-muted-foreground">
                 Add a destination and dates to start organizing your next trip.
               </p>
@@ -448,28 +473,60 @@ export function DashboardOverviewPage() {
         )}
       </section>
 
-      {completedTrips.length > 0 && (
-        <section className="space-y-4" aria-labelledby="completed-trips-heading">
-          <div>
-            <h2 id="completed-trips-heading" className="text-xl font-bold tracking-tight text-charcoal-900">
-              Past journeys
-            </h2>
-            <p className="mt-1 text-sm text-muted-foreground">A little inspiration from where you&apos;ve been.</p>
-          </div>
+      <section
+        id="past-journeys"
+        className="scroll-mt-6 space-y-4"
+        aria-labelledby="completed-trips-heading"
+      >
+        <div>
+          <h2
+            id="completed-trips-heading"
+            className="text-xl font-bold tracking-tight text-charcoal-900"
+          >
+            Past journeys
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            A little inspiration from where you&apos;ve been.
+          </p>
+        </div>
+        {completedTrips.length > 0 ? (
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {completedTrips.map((trip) => <TripCard key={trip.id} trip={trip} />)}
+            {completedTrips.map((trip) => (
+              <TripCard key={trip.id} trip={trip} />
+            ))}
           </div>
-        </section>
-      )}
+        ) : (
+          <Card className="border-dashed">
+            <CardContent className="px-6 py-8 text-center">
+              <h3 className="font-semibold text-charcoal-900">No past journeys yet</h3>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Completed trips will appear here after you travel.
+              </p>
+            </CardContent>
+          </Card>
+        )}
+      </section>
 
       <section className="space-y-4" aria-labelledby="ai-planner-entry-heading">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 id="ai-planner-entry-heading" className="text-xl font-bold tracking-tight text-charcoal-900">Plan with AI</h2>
-            <p className="mt-1 text-sm text-muted-foreground">Create a day-by-day itinerary around your dates and interests.</p>
+            <h2
+              id="ai-planner-entry-heading"
+              className="text-xl font-bold tracking-tight text-charcoal-900"
+            >
+              Plan with AI
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Create a day-by-day itinerary around your dates and interests.
+            </p>
           </div>
-          <Button variant="outline" onClick={() => setIsPlannerOpen((open) => !open)} aria-expanded={isPlannerOpen}>
-            <Sparkles className="h-4 w-4" />{isPlannerOpen ? 'Close AI trip planner' : 'Open AI trip planner'}
+          <Button
+            variant="outline"
+            onClick={() => setIsPlannerOpen((open) => !open)}
+            aria-expanded={isPlannerOpen}
+          >
+            <Sparkles className="h-4 w-4" />
+            {isPlannerOpen ? 'Close AI trip planner' : 'Open AI trip planner'}
           </Button>
         </div>
         {isPlannerOpen && <AITripPlanner />}

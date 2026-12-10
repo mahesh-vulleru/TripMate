@@ -1,11 +1,12 @@
-﻿import mongoose from 'mongoose';
+import mongoose from 'mongoose';
 import request from 'supertest';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppError } from '../../utils/AppError.js';
 
-const { findTrips, createTrip, generateItinerary } = vi.hoisted(() => ({
+const { findTrips, createTrip, deleteTrip, generateItinerary } = vi.hoisted(() => ({
   findTrips: vi.fn(),
   createTrip: vi.fn(),
+  deleteTrip: vi.fn(),
   generateItinerary: vi.fn(),
 }));
 
@@ -13,6 +14,7 @@ vi.mock('../../models/Trip.js', () => ({
   Trip: {
     find: findTrips,
     create: createTrip,
+    findOneAndDelete: deleteTrip,
   },
 }));
 
@@ -25,7 +27,16 @@ import { signAuthToken } from '../../middleware/auth.js';
 
 const app = createApp();
 const userId = '507f1f77bcf86cd799439011';
-const tripInput = {
+const tripId = '507f1f77bcf86cd799439012';
+
+const myTripInput = {
+  title: 'Kyoto getaway',
+  destination: 'Kyoto, Japan',
+  startDate: '2099-04-10',
+  endDate: '2099-04-15',
+};
+
+const plannerInput = {
   destination: 'Kyoto, Japan',
   startDate: '2099-04-10',
   endDate: '2099-04-11',
@@ -34,6 +45,7 @@ const tripInput = {
   budget: 'moderate',
   travelers: 2,
 };
+
 const itinerary = {
   summary: 'A balanced two-day visit focused on temples and local food.',
   days: [
@@ -50,47 +62,133 @@ const itinerary = {
   ],
 };
 
+const savedTrip = {
+  _id: new mongoose.Types.ObjectId(tripId),
+  ...myTripInput,
+  userId: new mongoose.Types.ObjectId(userId),
+  createdAt: new Date('2099-03-01T00:00:00.000Z'),
+  updatedAt: new Date('2099-03-01T00:00:00.000Z'),
+};
+
 function token(isDemo = false): string {
   return signAuthToken({
     sub: isDemo ? 'demo-user' : userId,
-    email: 'traveler@tripmate.dev',
+    email: 'traveler@example.com',
     role: 'user',
     ...(isDemo ? { isDemo: true } : {}),
   });
 }
 
-describe('AI Trip Planner API', () => {
+function mockFind(trips: unknown[]) {
+  const lean = vi.fn().mockResolvedValue(trips);
+  const sort = vi.fn().mockReturnValue({ lean });
+
+  findTrips.mockReturnValue({ sort });
+
+  return { sort, lean };
+}
+
+describe('Trips API', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  it('lists only the authenticated user’s saved plans', async () => {
-    const savedTrip = {
-      _id: new mongoose.Types.ObjectId('507f1f77bcf86cd799439012'),
-      ...tripInput,
-      ...itinerary,
-      createdAt: new Date('2099-03-01T00:00:00.000Z'),
-    };
-    const lean = vi.fn().mockResolvedValue([savedTrip]);
-    const sort = vi.fn().mockReturnValue({ lean });
-    findTrips.mockReturnValue({ sort });
+  it('lists only trips owned by the authenticated user', async () => {
+    const { sort } = mockFind([savedTrip]);
 
     const response = await request(app)
       .get('/api/v1/trips')
       .set('Authorization', `Bearer ${token()}`);
 
     expect(response.status).toBe(200);
-    expect(response.body.data.trips).toHaveLength(1);
-    expect(response.body.data.trips[0].destination).toBe('Kyoto, Japan');
+    expect(response.body.data.readOnly).toBe(false);
+    expect(response.body.data.trips[0]).toMatchObject({
+      id: tripId,
+      title: myTripInput.title,
+      destination: myTripInput.destination,
+      startDate: myTripInput.startDate,
+      endDate: myTripInput.endDate,
+      status: 'upcoming',
+    });
     expect(findTrips).toHaveBeenCalledWith({ userId });
-    expect(sort).toHaveBeenCalledWith({ createdAt: -1 });
+    expect(sort).toHaveBeenCalledWith({ startDate: -1 });
   });
 
-  it('requires authentication to list saved plans', async () => {
+  it('requires authentication to list saved trips', async () => {
     const response = await request(app).get('/api/v1/trips');
 
     expect(response.status).toBe(401);
     expect(response.body.code).toBe('UNAUTHORIZED');
+    expect(findTrips).not.toHaveBeenCalled();
+  });
+
+  it('creates a trip using the authenticated user as its owner', async () => {
+    createTrip.mockResolvedValue(savedTrip);
+
+    const response = await request(app)
+      .post('/api/v1/trips')
+      .set('Authorization', `Bearer ${token()}`)
+      .send(myTripInput);
+
+    expect(response.status).toBe(201);
+    expect(response.body.data.trip).toMatchObject({
+      id: tripId,
+      title: myTripInput.title,
+      destination: myTripInput.destination,
+    });
+    expect(createTrip).toHaveBeenCalledWith({ ...myTripInput, userId });
+  });
+
+  it('deletes only an owned trip after validating the trip ID', async () => {
+    deleteTrip.mockResolvedValue(savedTrip);
+
+    const response = await request(app)
+      .delete(`/api/v1/trips/${tripId}`)
+      .set('Authorization', `Bearer ${token()}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body.data.id).toBe(tripId);
+    expect(deleteTrip).toHaveBeenCalledWith({ _id: tripId, userId });
+  });
+
+  it('returns 404 when a trip does not belong to the authenticated user', async () => {
+    deleteTrip.mockResolvedValue(null);
+
+    const response = await request(app)
+      .delete(`/api/v1/trips/${tripId}`)
+      .set('Authorization', `Bearer ${token()}`);
+
+    expect(response.status).toBe(404);
+    expect(response.body.code).toBe('TRIP_NOT_FOUND');
+    expect(deleteTrip).toHaveBeenCalledWith({ _id: tripId, userId });
+  });
+
+  it('validates trip date ranges and keeps demo trips read-only', async () => {
+    const invalidResponse = await request(app)
+      .post('/api/v1/trips')
+      .set('Authorization', `Bearer ${token()}`)
+      .send({ ...myTripInput, endDate: '2099-04-09' });
+
+    const demoResponse = await request(app)
+      .delete(`/api/v1/trips/${tripId}`)
+      .set('Authorization', `Bearer ${token(true)}`);
+
+    expect(invalidResponse.status).toBe(400);
+    expect(invalidResponse.body.code).toBe('VALIDATION_ERROR');
+    expect(demoResponse.status).toBe(403);
+    expect(demoResponse.body.code).toBe('DEMO_READ_ONLY');
+    expect(createTrip).not.toHaveBeenCalled();
+    expect(deleteTrip).not.toHaveBeenCalled();
+  });
+
+  it('returns isolated sample trips for demo users without querying the database', async () => {
+    const response = await request(app)
+      .get('/api/v1/trips')
+      .set('Authorization', `Bearer ${token(true)}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body.data.readOnly).toBe(true);
+    expect(response.body.data.trips).toHaveLength(2);
     expect(findTrips).not.toHaveBeenCalled();
   });
 
@@ -100,17 +198,17 @@ describe('AI Trip Planner API', () => {
     const response = await request(app)
       .post('/api/v1/trips/plan')
       .set('Authorization', `Bearer ${token()}`)
-      .send(tripInput);
+      .send(plannerInput);
 
     expect(response.status).toBe(200);
     expect(response.body.data.itinerary).toEqual(itinerary);
     expect(generateItinerary).toHaveBeenCalledWith(
-      { ...tripInput, interests: ['temples', 'local food'] },
+      plannerInput,
       expect.objectContaining({ model: 'gpt-4o-mini' })
     );
   });
 
-  it('returns a clear configuration error when the AI provider is not set up', async () => {
+  it('returns a configuration error when the AI provider is not configured', async () => {
     generateItinerary.mockRejectedValue(
       new AppError('AI Trip Planner is not configured.', 503, 'AI_NOT_CONFIGURED')
     );
@@ -118,30 +216,31 @@ describe('AI Trip Planner API', () => {
     const response = await request(app)
       .post('/api/v1/trips/plan')
       .set('Authorization', `Bearer ${token()}`)
-      .send(tripInput);
+      .send(plannerInput);
 
     expect(response.status).toBe(503);
     expect(response.body.code).toBe('AI_NOT_CONFIGURED');
     expect(response.body.message).toMatch(/AI Trip Planner is not configured/);
   });
 
-  it('saves a validated plan under the authenticated account', async () => {
+  it('saves a validated itinerary under the authenticated account', async () => {
     createTrip.mockResolvedValue({
-      id: '507f1f77bcf86cd799439012',
-      ...tripInput,
+      _id: new mongoose.Types.ObjectId(tripId),
+      ...plannerInput,
       ...itinerary,
+      userId: new mongoose.Types.ObjectId(userId),
       createdAt: new Date('2099-03-01T00:00:00.000Z'),
     });
 
     const response = await request(app)
       .post('/api/v1/trips')
       .set('Authorization', `Bearer ${token()}`)
-      .send({ ...tripInput, ...itinerary });
+      .send({ ...plannerInput, ...itinerary });
 
     expect(response.status).toBe(201);
-    expect(response.body.data.trip.id).toBe('507f1f77bcf86cd799439012');
+    expect(response.body.data.trip.id).toBe(tripId);
     expect(createTrip).toHaveBeenCalledWith({
-      ...tripInput,
+      ...plannerInput,
       ...itinerary,
       userId,
     });
@@ -152,14 +251,18 @@ describe('AI Trip Planner API', () => {
       .post('/api/v1/trips')
       .set('Authorization', `Bearer ${token()}`)
       .send({
-        ...tripInput,
+        ...plannerInput,
         ...itinerary,
-        days: itinerary.days.map((day) => ({ ...day, date: '2099-04-12' })),
+        days: itinerary.days.map((day) => ({
+          ...day,
+          date: '2099-04-12',
+        })),
       });
+
     const demoResponse = await request(app)
       .post('/api/v1/trips/plan')
       .set('Authorization', `Bearer ${token(true)}`)
-      .send(tripInput);
+      .send(plannerInput);
 
     expect(invalidResponse.status).toBe(400);
     expect(invalidResponse.body.code).toBe('VALIDATION_ERROR');
@@ -173,7 +276,7 @@ describe('AI Trip Planner API', () => {
     const response = await request(app)
       .post('/api/v1/trips/plan')
       .set('Authorization', `Bearer ${token()}`)
-      .send({ ...tripInput, endDate: '2099-04-25' });
+      .send({ ...plannerInput, endDate: '2099-04-25' });
 
     expect(response.status).toBe(400);
     expect(response.body.code).toBe('VALIDATION_ERROR');

@@ -13,6 +13,7 @@ import { ExplorePage } from '@/pages/ExplorePage';
 import { PackagesPage } from '@/pages/PackagesPage';
 import { PackageDetailPage } from '@/pages/PackageDetailPage';
 import { LoginPage } from '@/pages/LoginPage';
+import { MyTripsPage } from '@/pages/MyTripsPage';
 import { AdminOverviewPage } from '@/pages/AdminOverviewPage';
 import { RegisterPage } from '@/pages/RegisterPage';
 import { RoleDashboardPage } from '@/pages/RoleDashboardPage';
@@ -46,8 +47,15 @@ export function App() {
               path="/dashboard"
               element={<DashboardOverviewPage />}
             />
-            <Route path="/dashboard/trips/upcoming" element={<TravelerTripsPage status="upcoming" />} />
-            <Route path="/dashboard/trips/past" element={<TravelerTripsPage status="completed" />} />
+            <Route path="/my-trips" element={<MyTripsPage />} />
+            <Route
+              path="/dashboard/trips/upcoming"
+              element={<TravelerTripsPage status="upcoming" />}
+            />
+            <Route
+              path="/dashboard/trips/past"
+              element={<TravelerTripsPage status="completed" />}
+            />
           </Route>
         </Route>
 
@@ -60,7 +68,13 @@ export function App() {
           </Route>
         </Route>
 
-        <Route element={<ProtectedRoute allowedRoles={['hotel_partner', 'partner', 'admin']} />}>
+        <Route
+          element={
+            <ProtectedRoute
+              allowedRoles={['hotel_partner', 'partner', 'admin']}
+            />
+          }
+        >
           <Route element={<PartnerLayout />}>
             <Route
               path="/partner/hotel"
@@ -72,11 +86,18 @@ export function App() {
                 />
               }
             />
-            <Route path="/partner" element={<Navigate to="/partner/hotel" replace />} />
+            <Route
+              path="/partner"
+              element={<Navigate to="/partner/hotel" replace />}
+            />
           </Route>
         </Route>
 
-        <Route element={<ProtectedRoute allowedRoles={['transport_partner', 'admin']} />}>
+        <Route
+          element={
+            <ProtectedRoute allowedRoles={['transport_partner', 'admin']} />
+          }
+        >
           <Route element={<PartnerLayout />}>
             <Route
               path="/partner/transport"
@@ -91,7 +112,9 @@ export function App() {
           </Route>
         </Route>
 
-        <Route element={<ProtectedRoute allowedRoles={['travel_agent', 'admin']} />}>
+        <Route
+          element={<ProtectedRoute allowedRoles={['travel_agent', 'admin']} />}
+        >
           <Route element={<PartnerLayout />}>
             <Route
               path="/agent"
@@ -106,7 +129,11 @@ export function App() {
           </Route>
         </Route>
 
-        <Route element={<ProtectedRoute allowedRoles={['customer_support', 'admin']} />}>
+        <Route
+          element={
+            <ProtectedRoute allowedRoles={['customer_support', 'admin']} />
+          }
+        >
           <Route element={<PartnerLayout />}>
             <Route
               path="/support"
@@ -121,7 +148,11 @@ export function App() {
           </Route>
         </Route>
 
-        <Route element={<ProtectedRoute allowedRoles={['content_manager', 'admin']} />}>
+        <Route
+          element={
+            <ProtectedRoute allowedRoles={['content_manager', 'admin']} />
+          }
+        >
           <Route element={<PartnerLayout />}>
             <Route
               path="/content"

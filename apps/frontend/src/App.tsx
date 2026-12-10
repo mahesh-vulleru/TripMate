@@ -6,6 +6,8 @@ import { PartnerLayout } from '@/layouts/PartnerLayout';
 import { PublicLayout } from '@/layouts/PublicLayout';
 import { UserLayout } from '@/layouts/UserLayout';
 import { HomePage } from '@/pages/HomePage';
+import { DestinationDetailPage } from '@/pages/DestinationDetailPage';
+import { ExplorePage } from '@/pages/ExplorePage';
 import { LoginPage } from '@/pages/LoginPage';
 import { RegisterPage } from '@/pages/RegisterPage';
 import { RoleDashboardPage } from '@/pages/RoleDashboardPage';
@@ -24,6 +26,8 @@ export function App() {
       <Routes>
         <Route element={<PublicLayout />}>
           <Route path="/" element={<HomePage />} />
+          <Route path="/explore" element={<ExplorePage />} />
+          <Route path="/explore/:slug" element={<DestinationDetailPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/unauthorized" element={<UnauthorizedPage />} />

@@ -19,6 +19,7 @@ export interface IUser {
   role: UserRole;
   avatarUrl?: string;
   isActive: boolean;
+  savedDestinationIds: mongoose.Types.ObjectId[];
   createdAt: Date;
   updatedAt: Date;
 }
@@ -72,6 +73,10 @@ const userSchema = new Schema<IUserDocument>(
     isActive: {
       type: Boolean,
       default: true,
+    },
+    savedDestinationIds: {
+      type: [{ type: Schema.Types.ObjectId, ref: 'Destination' }],
+      default: [],
     },
   },
   createBaseSchemaOptions<IUserDocument>()

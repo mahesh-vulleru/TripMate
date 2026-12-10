@@ -1,9 +1,11 @@
 import { createApp } from './app.js';
 import { connectDatabase, disconnectDatabase } from './config/database.js';
 import { env } from './config/env.js';
+import { seedDestinations } from './modules/destinations/destination.seed.js';
 
 async function bootstrap() {
   await connectDatabase();
+  await seedDestinations();
   const app = createApp();
 
   const server = app.listen(env.PORT, () => {

@@ -79,6 +79,16 @@ describe('DashboardOverviewPage', () => {
     expect(screen.getByText('AI Trip Planner')).toBeInTheDocument();
   });
 
+  it('focuses the trip name field when opening the form', async () => {
+    apiGet.mockResolvedValueOnce(response(emptyOverview));
+    render(<DashboardOverviewPage />);
+    await screen.findByText('Your next adventure starts here');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Plan a trip' }));
+
+    expect(screen.getByLabelText('Trip name')).toHaveFocus();
+  });
+
   it('shows upcoming trips in departure-date order', async () => {
     apiGet.mockResolvedValueOnce(
       response({

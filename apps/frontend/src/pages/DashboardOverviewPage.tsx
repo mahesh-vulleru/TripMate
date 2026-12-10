@@ -87,7 +87,9 @@ function TripCard({ trip }: { trip: Trip }) {
             <h3 className="truncate font-bold text-charcoal-900">{trip.title}</h3>
             <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
               <MapPin className="h-4 w-4 shrink-0" />
-              <span className="truncate">{trip.destination}</span>
+              <span className="truncate" title={trip.destination}>
+                {trip.destination}
+              </span>
             </p>
           </div>
           <Badge variant={isUpcoming ? 'default' : 'secondary'}>

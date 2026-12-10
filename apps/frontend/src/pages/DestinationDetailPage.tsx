@@ -11,6 +11,7 @@ import {
   saveDestination,
 } from '@/features/explore/destinationApi';
 import type { Destination } from '@/features/explore/types';
+import { recordRecentlyViewedDestination } from '@/features/explore/recentlyViewed';
 import { getApiErrorMessage } from '@/lib/api';
 import { useAuthStore } from '@/store/authStore';
 
@@ -31,7 +32,10 @@ export function DestinationDetailPage() {
     setError(null);
 
     void fetchDestination(slug, controller.signal)
-      .then(setDestination)
+      .then((item) => {
+        recordRecentlyViewedDestination(item.slug);
+        setDestination(item);
+      })
       .catch((err) => {
         if (!controller.signal.aborted) {
           setError(getApiErrorMessage(err, 'Unable to load this destination'));

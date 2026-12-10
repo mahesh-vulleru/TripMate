@@ -383,6 +383,7 @@ export function DashboardOverviewPage() {
                 <Input
                   id="trip-title"
                   name="title"
+                  autoFocus
                   required
                   minLength={2}
                   maxLength={80}

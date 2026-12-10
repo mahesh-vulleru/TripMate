@@ -67,8 +67,14 @@ describe('DashboardOverviewPage', () => {
     expect(document.getElementById('upcoming-trips')).toBeInTheDocument();
     expect(document.getElementById('past-journeys')).toBeInTheDocument();
     expect(within(screen.getByRole('region', { name: 'Trip statistics' })).getAllByText('0')).toHaveLength(4);
-    expect(screen.getByRole('link', { name: 'Upcoming trips: 0. View trip list' })).toHaveAttribute('href', '#upcoming-trips-heading');
-    expect(screen.getByRole('link', { name: 'Completed trips: 0. View past journeys' })).toHaveAttribute('href', '#past-journeys');
+    expect(screen.getByRole('link', { name: 'Upcoming trips: 0. View trip list' })).toHaveAttribute(
+      'href',
+      '#upcoming-trips-heading'
+    );
+    expect(screen.getByRole('link', { name: 'Completed trips: 0. View past journeys' })).toHaveAttribute(
+      'href',
+      '#past-journeys'
+    );
     expect(apiGet).toHaveBeenCalledWith('/trips/overview');
   });
 
@@ -78,6 +84,16 @@ describe('DashboardOverviewPage', () => {
     await screen.findByText('Welcome back, Taylor');
     fireEvent.click(screen.getByRole('button', { name: 'Open AI trip planner' }));
     expect(screen.getByText('AI Trip Planner')).toBeInTheDocument();
+  });
+
+  it('focuses the trip name field when opening the form', async () => {
+    apiGet.mockResolvedValueOnce(response(emptyOverview));
+    render(<DashboardOverviewPage />);
+    await screen.findByText('Your next adventure starts here');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Plan a trip' }));
+
+    expect(screen.getByLabelText('Trip name')).toHaveFocus();
   });
 
   it('suggests a next trip when the traveler has past trips but no upcoming trips', async () => {

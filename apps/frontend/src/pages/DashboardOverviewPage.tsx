@@ -142,10 +142,15 @@ export function DashboardOverviewPage() {
     setSuccessMessage(null);
     setIsSaving(true);
     try {
-      await apiClient.post('/trips', form);
+      const trip = {
+        ...form,
+        title: form.title.trim(),
+        destination: form.destination.trim(),
+      };
+      await apiClient.post('/trips', trip);
       setForm(EMPTY_FORM);
       setIsCreateOpen(false);
-      setSuccessMessage(`${form.title} was added to your trips.`);
+      setSuccessMessage(`${trip.title} was added to your trips.`);
       await loadOverview(false);
     } catch (error) {
       setCreateError(getApiErrorMessage(error, 'Could not save your trip. Please try again.'));

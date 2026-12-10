@@ -160,9 +160,11 @@ describe('DashboardOverviewPage', () => {
     await screen.findByText('Your next adventure starts here');
     fireEvent.click(screen.getByRole('button', { name: /Plan a trip/i }));
 
-    fireEvent.change(screen.getByLabelText('Trip name'), { target: { value: savedTrip.title } });
+    fireEvent.change(screen.getByLabelText('Trip name'), {
+      target: { value: `  ${savedTrip.title}  ` },
+    });
     fireEvent.change(screen.getByLabelText('Destination'), {
-      target: { value: savedTrip.destination },
+      target: { value: `  ${savedTrip.destination}  ` },
     });
     fireEvent.change(screen.getByLabelText('Start date'), {
       target: { value: savedTrip.startDate },

@@ -63,6 +63,7 @@ describe('DashboardOverviewPage', () => {
     expect(await screen.findByText('Welcome back, Taylor')).toBeInTheDocument();
     expect(screen.getByText('Your next adventure starts here')).toBeInTheDocument();
     expect(within(screen.getByRole('region', { name: 'Trip statistics' })).getAllByText('0')).toHaveLength(4);
+    expect(screen.getByRole('link', { name: 'Upcoming trips: 0. View trip list' })).toHaveAttribute('href', '#upcoming-trips-heading');
     expect(apiGet).toHaveBeenCalledWith('/trips/overview');
   });
 

@@ -7,6 +7,7 @@ import { PublicLayout } from '@/layouts/PublicLayout';
 import { UserLayout } from '@/layouts/UserLayout';
 import { HomePage } from '@/pages/HomePage';
 import { LoginPage } from '@/pages/LoginPage';
+import { AdminOverviewPage } from '@/pages/AdminOverviewPage';
 import { RegisterPage } from '@/pages/RegisterPage';
 import { RoleDashboardPage } from '@/pages/RoleDashboardPage';
 import { UnauthorizedPage } from '@/pages/UnauthorizedPage';
@@ -48,13 +49,7 @@ export function App() {
           <Route element={<AdminLayout />}>
             <Route
               path="/admin"
-              element={
-                <RoleDashboardPage
-                  title="Admin Dashboard"
-                  description="Platform governance, destinations, booking statistics, and revenue analytics."
-                  roleKey="admin"
-                />
-              }
+              element={<AdminOverviewPage />}
             />
           </Route>
         </Route>

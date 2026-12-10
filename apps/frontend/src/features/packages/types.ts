@@ -23,6 +23,8 @@ export type PackageSort = 'featured' | 'price-low' | 'price-high' | 'duration';
 export interface PackageQuery {
   search?: string;
   category?: DestinationCategory;
+  minPrice?: number;
+  maxPrice?: number;
   sort?: PackageSort;
   page?: number;
   limit?: number;

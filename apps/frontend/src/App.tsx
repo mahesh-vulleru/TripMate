@@ -7,6 +7,7 @@ import { PublicLayout } from '@/layouts/PublicLayout';
 import { UserLayout } from '@/layouts/UserLayout';
 import { HomePage } from '@/pages/HomePage';
 import { DashboardOverviewPage } from '@/pages/DashboardOverviewPage';
+import { TravelerTripsPage } from '@/pages/TravelerTripsPage';
 import { DestinationDetailPage } from '@/pages/DestinationDetailPage';
 import { ExplorePage } from '@/pages/ExplorePage';
 import { PackagesPage } from '@/pages/PackagesPage';
@@ -45,6 +46,8 @@ export function App() {
               path="/dashboard"
               element={<DashboardOverviewPage />}
             />
+            <Route path="/dashboard/trips/upcoming" element={<TravelerTripsPage status="upcoming" />} />
+            <Route path="/dashboard/trips/past" element={<TravelerTripsPage status="completed" />} />
           </Route>
         </Route>
 

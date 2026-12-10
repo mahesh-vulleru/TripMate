@@ -14,6 +14,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
+import { PopularDestinationsSection } from '@/features/home/PopularDestinationsSection';
 import { type DemoRole, getDashboardPathForRole, useAuthStore } from '@/store/authStore';
 
 interface DemoCardItem {
@@ -110,7 +111,7 @@ export function HomePage() {
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 space-y-20">
+    <div className="mx-auto max-w-7xl space-y-16 px-4 py-10 sm:space-y-20 sm:px-6 sm:py-14">
       <section className="mx-auto max-w-3xl text-center space-y-6">
         <Badge>TripMate Core Foundation</Badge>
         <h1 className="text-4xl font-extrabold tracking-tight text-charcoal-900 sm:text-5xl">
@@ -134,6 +135,8 @@ export function HomePage() {
           </Link>
         </div>
       </section>
+
+      <PopularDestinationsSection />
 
       <section id="demo-center" className="scroll-mt-20 space-y-6">
         <div className="text-center space-y-2">

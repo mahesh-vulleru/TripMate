@@ -43,6 +43,9 @@ describe('PackagesPage', () => {
     fireEvent.change(screen.getByPlaceholderText('Search packages or destinations'), { target: { value: 'Japan' } });
     expect(await screen.findByText(japanPackage.title)).toBeInTheDocument();
     expect(fetchPackages).toHaveBeenLastCalledWith(expect.objectContaining({ search: 'Japan', category: 'cultural' }), expect.any(AbortSignal));
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'Minimum price' }), { target: { value: '1500' } });
+    expect(await screen.findByText(japanPackage.title)).toBeInTheDocument();
+    expect(fetchPackages).toHaveBeenLastCalledWith(expect.objectContaining({ minPrice: 1500 }), expect.any(AbortSignal));
   });
 
   it('renders empty and retryable error states', async () => {

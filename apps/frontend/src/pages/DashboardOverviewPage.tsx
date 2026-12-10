@@ -169,7 +169,10 @@ export function DashboardOverviewPage() {
     overview?.trips
       .filter((trip) => trip.status === 'upcoming')
       .sort((first, second) => first.startDate.localeCompare(second.startDate)) ?? [];
-  const completedTrips = overview?.trips.filter((trip) => trip.status === 'completed').reverse() ?? [];
+  const completedTrips =
+    overview?.trips
+      .filter((trip) => trip.status === 'completed')
+      .sort((first, second) => second.endDate.localeCompare(first.endDate)) ?? [];
 
   if (isLoading && !overview) {
     return (
@@ -342,6 +345,7 @@ export function DashboardOverviewPage() {
                 setCreateError(null);
                 setForm(EMPTY_FORM);
               }}
+              disabled={isSaving}
             >
               <X className="h-4 w-4" />
             </Button>
@@ -506,7 +510,7 @@ export function DashboardOverviewPage() {
                   onClick={() => setIsCreateOpen(true)}
                 >
                   <Plus className="h-4 w-4" />
-                  Plan your first trip
+                  {overview.stats.totalTrips > 0 ? 'Plan your next trip' : 'Plan your first trip'}
                 </Button>
               )}
             </CardContent>

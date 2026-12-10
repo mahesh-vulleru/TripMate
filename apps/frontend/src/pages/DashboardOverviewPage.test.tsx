@@ -79,6 +79,22 @@ describe('DashboardOverviewPage', () => {
     expect(screen.getByText('AI Trip Planner')).toBeInTheDocument();
   });
 
+  it('suggests a next trip when the traveler has past trips but no upcoming trips', async () => {
+    apiGet.mockResolvedValueOnce(
+      response({
+        ...emptyOverview,
+        trips: [{ ...savedTrip, status: 'completed' }],
+        stats: { totalTrips: 1, upcomingTrips: 0, completedTrips: 1, destinations: 1 },
+        nextDeparture: null,
+      })
+    );
+
+    render(<DashboardOverviewPage />);
+
+    expect(await screen.findByRole('button', { name: 'Plan your next trip' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Plan your first trip' })).not.toBeInTheDocument();
+  });
+
   it('announces whether the trip form is expanded from both plan buttons', async () => {
     apiGet.mockResolvedValueOnce(response(emptyOverview));
     render(<DashboardOverviewPage />);
@@ -120,6 +136,43 @@ describe('DashboardOverviewPage', () => {
     ).toEqual(['Sooner trip', 'Later trip']);
   });
 
+  it('shows the most recently completed trips first', async () => {
+    apiGet.mockResolvedValueOnce(
+      response({
+        ...emptyOverview,
+        trips: [
+          {
+            ...savedTrip,
+            id: 'recent-trip',
+            title: 'Recent journey',
+            startDate: '2099-05-10',
+            endDate: '2099-05-15',
+            status: 'completed',
+          },
+          {
+            ...savedTrip,
+            id: 'older-trip',
+            title: 'Older journey',
+            startDate: '2099-02-10',
+            endDate: '2099-02-15',
+            status: 'completed',
+          },
+        ],
+        stats: { totalTrips: 2, upcomingTrips: 0, completedTrips: 2, destinations: 2 },
+        nextDeparture: null,
+      })
+    );
+
+    render(<DashboardOverviewPage />);
+    await screen.findByText('Recent journey');
+
+    expect(
+      within(screen.getByRole('region', { name: 'Past journeys' }))
+        .getAllByRole('heading', { level: 3 })
+        .map((heading) => heading.textContent)
+    ).toEqual(['Recent journey', 'Older journey']);
+  });
+
   it('uses the singular day label for a one-day trip', async () => {
     apiGet.mockResolvedValueOnce(
       response({
@@ -146,6 +199,24 @@ describe('DashboardOverviewPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Plan a trip' }));
 
     expect(screen.getByLabelText('Trip name')).toHaveValue('');
+  });
+
+  it('disables closing the form while a trip is saving', async () => {
+    apiGet.mockResolvedValueOnce(response(emptyOverview));
+    apiPost.mockReturnValueOnce(new Promise(() => {}));
+    const { unmount } = render(<DashboardOverviewPage />);
+    await screen.findByText('Your next adventure starts here');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Plan a trip' }));
+    fireEvent.change(screen.getByLabelText('Trip name'), { target: { value: 'Summer trip' } });
+    fireEvent.change(screen.getByLabelText('Destination'), { target: { value: 'Kyoto, Japan' } });
+    fireEvent.change(screen.getByLabelText('Start date'), { target: { value: '2099-04-10' } });
+    fireEvent.change(screen.getByLabelText('End date'), { target: { value: '2099-04-15' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save trip' }));
+
+    await screen.findByText('Saving trip...');
+    expect(screen.getByRole('button', { name: 'Close trip form' })).toBeDisabled();
+    unmount();
   });
 
   it('clears the end date when it becomes earlier than the new start date', async () => {

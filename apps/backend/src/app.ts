@@ -12,6 +12,7 @@ import demoRoutes from './modules/demo/demo.routes.js';
 import destinationRoutes from './modules/destinations/destination.routes.js';
 import healthRoutes from './modules/health/health.routes.js';
 import packageRoutes from './modules/packages/package.routes.js';
+import tripRoutes from './modules/trips/trips.routes.js';
 import uploadRoutes from './modules/uploads/upload.routes.js';
 
 export function createApp() {
@@ -50,6 +51,7 @@ export function createApp() {
   app.use('/api/v1/demo', demoRoutes);
   app.use('/api/v1/destinations', destinationRoutes);
   app.use('/api/v1/packages', packageRoutes);
+  app.use('/api/v1/trips', tripRoutes);
   app.use('/api/v1/uploads', uploadRoutes);
 
   app.use(notFoundHandler);

@@ -19,3 +19,14 @@ All Mongoose models use `baseSchemaOptions` (`apps/backend/src/models/baseSchema
 | `isActive` | Boolean | default: `true` | Soft-disable flag |
 | `createdAt` | Date | auto | Mongoose timestamp |
 | `updatedAt` | Date | auto | Mongoose timestamp |
+
+### `trips`
+| Field | Type | Constraints | Notes |
+| --- | --- | --- | --- |
+| `userId` | ObjectId | required, ref `User` | Trip owner |
+| `title` | String | required, 2-80 chars | Trimmed trip name |
+| `destination` | String | required, 2-120 chars | Trimmed destination |
+| `startDate` | String | required, `YYYY-MM-DD` | UTC date-only value; indexed with `userId` |
+| `endDate` | String | required, `YYYY-MM-DD` | Must be on or after `startDate` |
+| `createdAt` | Date | auto | Mongoose timestamp |
+| `updatedAt` | Date | auto | Mongoose timestamp |

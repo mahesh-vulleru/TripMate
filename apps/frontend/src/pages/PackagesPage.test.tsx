@@ -36,8 +36,9 @@ describe('PackagesPage', () => {
 
   it('passes category and search filters to the API', async () => {
     renderPage();
+    expect(screen.getByRole('heading', { name: 'Travel Categories' })).toBeInTheDocument();
     await screen.findByText(japanPackage.title);
-    fireEvent.click(screen.getByRole('button', { name: 'Cultural' }));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Cultural' })[0]);
     expect(await screen.findByText(japanPackage.title)).toBeInTheDocument();
     expect(fetchPackages).toHaveBeenLastCalledWith(expect.objectContaining({ category: 'cultural' }), expect.any(AbortSignal));
     fireEvent.change(screen.getByPlaceholderText('Search packages or destinations'), { target: { value: 'Japan' } });

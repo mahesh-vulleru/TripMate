@@ -66,6 +66,14 @@ describe('DashboardOverviewPage', () => {
     expect(apiGet).toHaveBeenCalledWith('/trips/overview');
   });
 
+  it('opens the AI trip planner on demand', async () => {
+    apiGet.mockResolvedValueOnce(response(emptyOverview));
+    render(<DashboardOverviewPage />);
+    await screen.findByText('Welcome back, Taylor');
+    fireEvent.click(screen.getByRole('button', { name: 'Open AI trip planner' }));
+    expect(screen.getByText('AI Trip Planner')).toBeInTheDocument();
+  });
+
   it('creates a trip and refreshes the overview with the saved record', async () => {
     apiGet
       .mockResolvedValueOnce(response(emptyOverview))

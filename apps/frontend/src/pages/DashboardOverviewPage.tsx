@@ -17,6 +17,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/Input';
 import { apiClient, type ApiSuccessResponse, getApiErrorMessage } from '@/lib/api';
 import { useAuthStore } from '@/store/authStore';
+import { AITripPlanner } from '@/features/trips/AITripPlanner';
 
 interface Trip {
   id: string;
@@ -100,6 +101,7 @@ export function DashboardOverviewPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [isPlannerOpen, setIsPlannerOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -443,6 +445,19 @@ export function DashboardOverviewPage() {
           </div>
         </section>
       )}
+
+      <section className="space-y-4" aria-labelledby="ai-planner-entry-heading">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 id="ai-planner-entry-heading" className="text-xl font-bold tracking-tight text-charcoal-900">Plan with AI</h2>
+            <p className="mt-1 text-sm text-muted-foreground">Create a day-by-day itinerary around your dates and interests.</p>
+          </div>
+          <Button variant="outline" onClick={() => setIsPlannerOpen((open) => !open)} aria-expanded={isPlannerOpen}>
+            <Sparkles className="h-4 w-4" />{isPlannerOpen ? 'Close AI trip planner' : 'Open AI trip planner'}
+          </Button>
+        </div>
+        {isPlannerOpen && <AITripPlanner />}
+      </section>
     </div>
   );
 }

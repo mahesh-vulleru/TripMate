@@ -24,9 +24,15 @@ All Mongoose models use `baseSchemaOptions` (`apps/backend/src/models/baseSchema
 | Field | Type | Constraints | Notes |
 | --- | --- | --- | --- |
 | `userId` | ObjectId | required, ref `User` | Trip owner; indexed with `startDate` |
-| `title` | String | required, 2-80 chars | Trimmed |
-| `destination` | String | required, 2-120 chars | Trimmed |
+| `title` | String | optional, 2-80 chars | Used for manually created trips |
+| `destination` | String | required, 2-120 chars | Destination for the trip or itinerary |
 | `startDate` | String | required, `YYYY-MM-DD` | UTC date-only value; indexed with `userId` |
 | `endDate` | String | required, `YYYY-MM-DD` | Must be on or after `startDate` |
+| `interests` | String[] | optional, 1-8 entries | AI itinerary personalization preferences |
+| `pace` | String | optional: `relaxed`, `balanced`, `packed` | Requested travel pace |
+| `budget` | String | optional: `budget`, `moderate`, `premium` | Requested budget tier |
+| `travelers` | Number | optional, 1-12 | Number of travelers |
+| `summary` | String | optional, max 600 chars | AI-generated plan summary |
+| `days` | Embedded day[] | optional, up to 14 | Each itinerary day has date, title, and activities |
 | `createdAt` | Date | auto | Mongoose timestamp |
 | `updatedAt` | Date | auto | Mongoose timestamp |

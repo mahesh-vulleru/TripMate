@@ -56,6 +56,29 @@ export function PackagesPage() {
         </div>
       </section>
 
+      <section className="mt-8 space-y-4" aria-labelledby="travel-categories-heading">
+        <div>
+          <h2 id="travel-categories-heading" className="text-xl font-bold text-charcoal-900">Travel Categories</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Choose the kind of journey you want to explore.</p>
+        </div>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
+          {categories.map(([value, label]) => {
+            const active = category === value || (!category && value === 'all');
+            return (
+              <button
+                key={value}
+                type="button"
+                onClick={() => updateParam('category', value === 'all' ? '' : value)}
+                aria-pressed={active}
+                className={`min-h-14 rounded-xl border px-4 py-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${active ? 'border-charcoal-900 bg-charcoal-900 text-cream-50' : 'border-border bg-card text-charcoal-900 hover:border-gold-500 hover:bg-secondary'}`}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
       <section className="mt-9 space-y-6" aria-labelledby="package-results-heading">
         <div className="grid gap-3 rounded-xl border border-border bg-card p-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_auto_auto]">
           <label className="relative block"><span className="sr-only">Search packages or destinations</span><Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-muted-foreground" /><Input className="pl-9" placeholder="Search packages or destinations" value={search} onChange={(event) => updateParam('q', event.target.value)} /></label>

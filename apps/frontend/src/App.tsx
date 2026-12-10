@@ -1,0 +1,144 @@
+import { useEffect } from 'react';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
+import { AdminLayout } from '@/layouts/AdminLayout';
+import { PartnerLayout } from '@/layouts/PartnerLayout';
+import { PublicLayout } from '@/layouts/PublicLayout';
+import { UserLayout } from '@/layouts/UserLayout';
+import { HomePage } from '@/pages/HomePage';
+import { LoginPage } from '@/pages/LoginPage';
+import { RegisterPage } from '@/pages/RegisterPage';
+import { RoleDashboardPage } from '@/pages/RoleDashboardPage';
+import { UnauthorizedPage } from '@/pages/UnauthorizedPage';
+import { useAuthStore } from '@/store/authStore';
+
+export function App() {
+  const initialize = useAuthStore((state) => state.initialize);
+
+  useEffect(() => {
+    void initialize();
+  }, [initialize]);
+
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route element={<PublicLayout />}>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/unauthorized" element={<UnauthorizedPage />} />
+        </Route>
+
+        <Route element={<ProtectedRoute allowedRoles={['user', 'admin']} />}>
+          <Route element={<UserLayout />}>
+            <Route
+              path="/dashboard"
+              element={
+                <RoleDashboardPage
+                  title="User Dashboard"
+                  description="Manage your trips, itineraries, bookings, and travel expenses."
+                  roleKey="user"
+                />
+              }
+            />
+          </Route>
+        </Route>
+
+        <Route element={<ProtectedRoute allowedRoles={['admin']} />}>
+          <Route element={<AdminLayout />}>
+            <Route
+              path="/admin"
+              element={
+                <RoleDashboardPage
+                  title="Admin Dashboard"
+                  description="Platform governance, destinations, booking statistics, and revenue analytics."
+                  roleKey="admin"
+                />
+              }
+            />
+          </Route>
+        </Route>
+
+        <Route element={<ProtectedRoute allowedRoles={['hotel_partner', 'partner', 'admin']} />}>
+          <Route element={<PartnerLayout />}>
+            <Route
+              path="/partner/hotel"
+              element={
+                <RoleDashboardPage
+                  title="Hotel Partner Dashboard"
+                  description="Manage properties, room inventory, reservations, and revenue summaries."
+                  roleKey="hotel_partner"
+                />
+              }
+            />
+            <Route path="/partner" element={<Navigate to="/partner/hotel" replace />} />
+          </Route>
+        </Route>
+
+        <Route element={<ProtectedRoute allowedRoles={['transport_partner', 'admin']} />}>
+          <Route element={<PartnerLayout />}>
+            <Route
+              path="/partner/transport"
+              element={
+                <RoleDashboardPage
+                  title="Transport Partner Dashboard"
+                  description="Manage fleet vehicles, drivers, schedules, and transport bookings."
+                  roleKey="transport_partner"
+                />
+              }
+            />
+          </Route>
+        </Route>
+
+        <Route element={<ProtectedRoute allowedRoles={['travel_agent', 'admin']} />}>
+          <Route element={<PartnerLayout />}>
+            <Route
+              path="/agent"
+              element={
+                <RoleDashboardPage
+                  title="Travel Agent Dashboard"
+                  description="Manage customers, curated travel packages, itineraries, and reservations."
+                  roleKey="travel_agent"
+                />
+              }
+            />
+          </Route>
+        </Route>
+
+        <Route element={<ProtectedRoute allowedRoles={['customer_support', 'admin']} />}>
+          <Route element={<PartnerLayout />}>
+            <Route
+              path="/support"
+              element={
+                <RoleDashboardPage
+                  title="Customer Support Dashboard"
+                  description="Manage support tickets, customer conversations, refunds, and complaints."
+                  roleKey="customer_support"
+                />
+              }
+            />
+          </Route>
+        </Route>
+
+        <Route element={<ProtectedRoute allowedRoles={['content_manager', 'admin']} />}>
+          <Route element={<PartnerLayout />}>
+            <Route
+              path="/content"
+              element={
+                <RoleDashboardPage
+                  title="Content Manager Dashboard"
+                  description="Manage destination content, blog articles, media assets, and publishing schedules."
+                  roleKey="content_manager"
+                />
+              }
+            />
+          </Route>
+        </Route>
+
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </BrowserRouter>
+  );
+}
+
+export default App;

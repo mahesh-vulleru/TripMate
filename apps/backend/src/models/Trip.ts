@@ -5,41 +5,21 @@ export interface ITrip {
   userId: Types.ObjectId;
   title: string;
   destination: string;
-  startDate: Date;
-  endDate: Date;
+  startDate: string;
+  endDate: string;
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 export interface ITripDocument extends ITrip, Document {}
 
 const tripSchema = new Schema<ITripDocument>(
   {
-    userId: {
-      type: Schema.Types.ObjectId,
-      ref: 'User',
-      required: true,
-    },
-    title: {
-      type: String,
-      required: true,
-      trim: true,
-      minlength: 2,
-      maxlength: 80,
-    },
-    destination: {
-      type: String,
-      required: true,
-      trim: true,
-      minlength: 2,
-      maxlength: 120,
-    },
-    startDate: {
-      type: Date,
-      required: true,
-    },
-    endDate: {
-      type: Date,
-      required: true,
-    },
+    userId: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+    title: { type: String, required: true, trim: true, minlength: 2, maxlength: 80 },
+    destination: { type: String, required: true, trim: true, minlength: 2, maxlength: 120 },
+    startDate: { type: String, required: true },
+    endDate: { type: String, required: true },
   },
   createBaseSchemaOptions<ITripDocument>()
 );

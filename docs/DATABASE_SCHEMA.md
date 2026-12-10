@@ -23,10 +23,10 @@ All Mongoose models use `baseSchemaOptions` (`apps/backend/src/models/baseSchema
 ### `trips`
 | Field | Type | Constraints | Notes |
 | --- | --- | --- | --- |
-| `userId` | ObjectId | required, references `users` | Trip owner; indexed with `startDate` |
+| `userId` | ObjectId | required, ref `User` | Trip owner; indexed with `startDate` |
 | `title` | String | required, 2-80 chars | Trimmed |
 | `destination` | String | required, 2-120 chars | Trimmed |
-| `startDate` | Date | required | Stored as a UTC date |
-| `endDate` | Date | required | Must be on or after `startDate` |
+| `startDate` | String | required, `YYYY-MM-DD` | UTC date-only value; indexed with `userId` |
+| `endDate` | String | required, `YYYY-MM-DD` | Must be on or after `startDate` |
 | `createdAt` | Date | auto | Mongoose timestamp |
 | `updatedAt` | Date | auto | Mongoose timestamp |

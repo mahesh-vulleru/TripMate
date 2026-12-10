@@ -37,7 +37,8 @@ Error:
 
 ### Traveler Trips
 - `GET /api/v1/trips/overview` — User/admin-authenticated. Returns only the authenticated account's trips, status counts, destination count, and next departure. User demo sessions receive isolated read-only sample trips.
-- `POST /api/v1/trips` — User/admin-authenticated. Creates a persisted trip from `{ title, destination, startDate, endDate }`; dates use `YYYY-MM-DD` and `endDate` must be on or after `startDate`. Demo sessions cannot create trips.
+- `GET /api/v1/trips/upcoming` — User-authenticated. Returns up to 3 trips owned by the caller, ordered by departure date, with `startDate >= today` (UTC). Demo users receive isolated read-only sample trips.
+- `POST /api/v1/trips` — User-authenticated. Body: `{ title, destination, startDate, endDate }`; date fields use `YYYY-MM-DD`, departure must be today or later, and return date must be on or after departure. Demo sessions are read-only.
 
 ### Uploads
 - `POST /api/v1/uploads/image` — Protected (`Bearer <token>`). `multipart/form-data` field `image` (JPEG, PNG, WebP, GIF; max 5MB). Returns `{ filename, originalName, mimeType, size, url }`.

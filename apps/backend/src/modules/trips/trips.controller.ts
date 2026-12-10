@@ -14,20 +14,19 @@ interface TripOverviewItem {
   status: 'upcoming' | 'completed';
 }
 
-function dateOnly(date: Date): string {
-  return date.toISOString().slice(0, 10);
+function getUserId(req: Request): string {
+  if (!req.user) throw new AppError('Authentication required', 401, 'UNAUTHORIZED');
+  return req.user.sub;
 }
 
 function createOverview(trips: Omit<TripOverviewItem, 'status'>[]) {
-  const today = dateOnly(new Date());
+  const today = new Date().toISOString().slice(0, 10);
   const tripsWithStatus: TripOverviewItem[] = trips.map((trip) => ({
     ...trip,
     status: trip.endDate >= today ? 'upcoming' : 'completed',
   }));
   const upcomingTrips = tripsWithStatus.filter((trip) => trip.status === 'upcoming');
   const completedTrips = tripsWithStatus.filter((trip) => trip.status === 'completed');
-  const nextDeparture = upcomingTrips.find((trip) => trip.startDate >= today)?.startDate ?? null;
-
   return {
     trips: tripsWithStatus,
     stats: {
@@ -36,69 +35,68 @@ function createOverview(trips: Omit<TripOverviewItem, 'status'>[]) {
       completedTrips: completedTrips.length,
       destinations: new Set(tripsWithStatus.map((trip) => trip.destination.toLowerCase())).size,
     },
-    nextDeparture,
+    nextDeparture: upcomingTrips.find((trip) => trip.startDate >= today)?.startDate ?? null,
+  };
+}
+
+function serializeTrip(trip: {
+  _id?: unknown;
+  id?: string;
+  title: string;
+  destination: string;
+  startDate: string;
+  endDate: string;
+  createdAt?: Date;
+}) {
+  return {
+    id: trip.id ?? String(trip._id),
+    title: trip.title,
+    destination: trip.destination,
+    startDate: trip.startDate,
+    endDate: trip.endDate,
+    status: 'upcoming' as const,
+    ...(trip.createdAt ? { createdAt: trip.createdAt } : {}),
   };
 }
 
 export async function getTripOverview(req: Request, res: Response): Promise<Response> {
-  if (!req.user) {
-    throw new AppError('Authentication required', 401, 'UNAUTHORIZED');
+  const userId = getUserId(req);
+  if (req.user?.isDemo && req.user.role !== 'user') {
+    throw new AppError('Cross-role demo data access is forbidden', 403, 'FORBIDDEN_DEMO_ROLE');
   }
 
-  if (req.user.isDemo) {
-    if (req.user.role !== 'user') {
-      throw new AppError('Cross-role demo data access is forbidden', 403, 'FORBIDDEN_DEMO_ROLE');
-    }
+  const trips = req.user?.isDemo
+    ? DEMO_USER_TRIPS.map(({ id, title, destination, startDate, endDate }) => ({ id, title, destination, startDate, endDate }))
+    : (await Trip.find({ userId }).sort({ startDate: 1 }).lean()).map((trip) => ({
+        id: String(trip._id), title: trip.title, destination: trip.destination,
+        startDate: trip.startDate, endDate: trip.endDate,
+      }));
 
-    const trips = DEMO_USER_TRIPS.map(({ id, title, destination, startDate, endDate }) => ({
-      id,
-      title,
-      destination,
-      startDate,
-      endDate,
-    }));
-    return sendSuccess(res, { ...createOverview(trips), readOnly: true }, 'Trip overview retrieved');
+  return sendSuccess(res, {
+    ...createOverview(trips),
+    readOnly: Boolean(req.user?.isDemo),
+  }, 'Trip overview retrieved');
+}
+
+export async function listUpcomingTrips(req: Request, res: Response): Promise<Response> {
+  const userId = getUserId(req);
+  const today = new Date().toISOString().slice(0, 10);
+  if (req.user?.isDemo) {
+    if (req.user.role !== 'user') throw new AppError('Cross-role demo data access is forbidden', 403, 'FORBIDDEN_DEMO_ROLE');
+    const trips = DEMO_USER_TRIPS.filter((trip) => trip.startDate >= today)
+      .sort((left, right) => left.startDate.localeCompare(right.startDate))
+      .slice(0, 3)
+      .map((trip) => ({ ...trip, status: 'upcoming' as const }));
+    return sendSuccess(res, { trips, readOnly: true }, 'Demo upcoming trips retrieved');
   }
 
-  const trips = await Trip.find({ userId: req.user.sub }).sort({ startDate: 1 }).lean();
-  const overview = createOverview(
-    trips.map((trip) => ({
-      id: trip._id.toString(),
-      title: trip.title,
-      destination: trip.destination,
-      startDate: dateOnly(trip.startDate),
-      endDate: dateOnly(trip.endDate),
-    }))
-  );
-
-  return sendSuccess(res, { ...overview, readOnly: false }, 'Trip overview retrieved');
+  const trips = await Trip.find({ userId, startDate: { $gte: today } })
+    .sort({ startDate: 1 }).limit(3).lean();
+  return sendSuccess(res, { trips: trips.map(serializeTrip), readOnly: false }, 'Upcoming trips retrieved');
 }
 
 export async function createTrip(req: Request, res: Response): Promise<Response> {
-  if (!req.user) {
-    throw new AppError('Authentication required', 401, 'UNAUTHORIZED');
-  }
-
   const input = req.body as CreateTripInput;
-  const trip = await Trip.create({
-    ...input,
-    startDate: new Date(`${input.startDate}T00:00:00.000Z`),
-    endDate: new Date(`${input.endDate}T00:00:00.000Z`),
-    userId: req.user.sub,
-  });
-
-  return sendSuccess(
-    res,
-    {
-      trip: {
-        id: trip.id,
-        title: trip.title,
-        destination: trip.destination,
-        startDate: dateOnly(trip.startDate),
-        endDate: dateOnly(trip.endDate),
-      },
-    },
-    'Trip created successfully',
-    201
-  );
+  const trip = await Trip.create({ ...input, userId: getUserId(req) });
+  return sendSuccess(res, { trip: serializeTrip(trip) }, 'Trip created successfully', 201);
 }

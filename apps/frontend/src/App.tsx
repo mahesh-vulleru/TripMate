@@ -7,7 +7,12 @@ import { PublicLayout } from '@/layouts/PublicLayout';
 import { UserLayout } from '@/layouts/UserLayout';
 import { HomePage } from '@/pages/HomePage';
 import { DashboardOverviewPage } from '@/pages/DashboardOverviewPage';
+import { DestinationDetailPage } from '@/pages/DestinationDetailPage';
+import { ExplorePage } from '@/pages/ExplorePage';
+import { PackagesPage } from '@/pages/PackagesPage';
+import { PackageDetailPage } from '@/pages/PackageDetailPage';
 import { LoginPage } from '@/pages/LoginPage';
+import { AdminOverviewPage } from '@/pages/AdminOverviewPage';
 import { RegisterPage } from '@/pages/RegisterPage';
 import { RoleDashboardPage } from '@/pages/RoleDashboardPage';
 import { UnauthorizedPage } from '@/pages/UnauthorizedPage';
@@ -25,6 +30,10 @@ export function App() {
       <Routes>
         <Route element={<PublicLayout />}>
           <Route path="/" element={<HomePage />} />
+          <Route path="/explore" element={<ExplorePage />} />
+          <Route path="/explore/:slug" element={<DestinationDetailPage />} />
+          <Route path="/packages" element={<PackagesPage />} />
+          <Route path="/packages/:slug" element={<PackageDetailPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/unauthorized" element={<UnauthorizedPage />} />
@@ -43,13 +52,7 @@ export function App() {
           <Route element={<AdminLayout />}>
             <Route
               path="/admin"
-              element={
-                <RoleDashboardPage
-                  title="Admin Dashboard"
-                  description="Platform governance, destinations, booking statistics, and revenue analytics."
-                  roleKey="admin"
-                />
-              }
+              element={<AdminOverviewPage />}
             />
           </Route>
         </Route>

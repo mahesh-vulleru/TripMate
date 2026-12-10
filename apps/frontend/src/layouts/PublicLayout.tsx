@@ -1,5 +1,6 @@
 import { Compass, Sparkles } from 'lucide-react';
 import { Link, Outlet } from 'react-router-dom';
+import { BackToTopButton } from '@/components/ui/BackToTopButton';
 import { Button } from '@/components/ui/Button';
 import { getDashboardPathForRole, useAuthStore } from '@/store/authStore';
 
@@ -20,6 +21,9 @@ export function PublicLayout() {
           <nav className="flex items-center gap-3">
             <Link to="/explore" className="hidden text-sm font-semibold text-charcoal-900 sm:inline">
               Explore
+            </Link>
+            <Link to="/packages" className="hidden text-sm font-semibold text-charcoal-900 sm:inline">
+              Packages
             </Link>
             <a href="/#demo-center">
               <Button variant="secondary" size="sm" className="border border-gold-400/60">
@@ -57,6 +61,8 @@ export function PublicLayout() {
       <main className="flex-1">
         <Outlet />
       </main>
+
+      <BackToTopButton />
 
       <footer className="border-t border-border bg-cream-100 py-6 text-center text-xs text-muted-foreground">
         © {new Date().getFullYear()} TripMate. Built for seamless travel planning.

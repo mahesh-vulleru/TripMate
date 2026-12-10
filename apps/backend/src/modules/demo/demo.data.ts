@@ -1,11 +1,39 @@
 import type { DemoLoginInput } from '../auth/auth.schema.js';
 
+export interface DemoTrip {
+  id: string;
+  title: string;
+  destination: string;
+  startDate: string;
+  endDate: string;
+  dates: string;
+  status: 'Upcoming' | 'Completed';
+}
+
+export const DEMO_USER_TRIPS: DemoTrip[] = [
+  {
+    id: 'trip-1',
+    title: 'Kyoto Autumn Escape',
+    destination: 'Kyoto, Japan',
+    startDate: '2027-11-12',
+    endDate: '2027-11-19',
+    dates: 'Nov 12 – Nov 19',
+    status: 'Upcoming',
+  },
+  {
+    id: 'trip-2',
+    title: 'Amalfi Coast Roadtrip',
+    destination: 'Amalfi Coast, Italy',
+    startDate: '2026-06-04',
+    endDate: '2026-06-11',
+    dates: 'Jun 04 – Jun 11',
+    status: 'Completed',
+  },
+];
+
 export const DEMO_SAMPLE_DATA: Record<DemoLoginInput['role'], Record<string, unknown>> = {
   user: {
-    trips: [
-      { id: 'trip-1', title: 'Kyoto Autumn Escape', dates: 'Nov 12 – Nov 19', status: 'Upcoming' },
-      { id: 'trip-2', title: 'Amalfi Coast Roadtrip', dates: 'Jun 04 – Jun 11', status: 'Completed' },
-    ],
+    trips: DEMO_USER_TRIPS,
     itineraries: [
       { id: 'it-1', day: 'Day 1', activity: 'Fushimi Inari Sunrise Walk & Tea Ceremony' },
       { id: 'it-2', day: 'Day 2', activity: 'Arashiyama Bamboo Grove & River Cruise' },

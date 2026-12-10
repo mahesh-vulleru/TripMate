@@ -1,4 +1,5 @@
 import { MapPin, Star } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
@@ -22,9 +23,9 @@ export function DestinationsSection({
             Popular Destinations
           </h2>
         </div>
-        <span className="text-xs text-muted-foreground">
-          Showing {destinations.length} destination{destinations.length === 1 ? '' : 's'}
-        </span>
+        <Link to="/explore" className="text-xs font-semibold text-charcoal-900 underline-offset-4 hover:underline">
+          Explore all destinations
+        </Link>
       </div>
 
       {destinations.length === 0 ? (

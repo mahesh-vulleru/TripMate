@@ -118,6 +118,7 @@ describe('DashboardOverviewPage', () => {
     });
     expect(await screen.findByText('Kyoto getaway')).toBeInTheDocument();
     expect(screen.getByText('Kyoto, Japan')).toBeInTheDocument();
+    expect(screen.getByText('6 days')).toBeInTheDocument();
     expect(screen.getByText('Kyoto getaway was added to your trips.')).toBeInTheDocument();
   });
 

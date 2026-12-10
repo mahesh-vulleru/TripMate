@@ -2,6 +2,7 @@ import {
   ArrowUpRight,
   CalendarDays,
   CheckCircle2,
+  Clock3,
   Compass,
   LoaderCircle,
   MapPin,
@@ -66,6 +67,12 @@ function formatDateRange(startDate: string, endDate: string): string {
   return `${formatDate(startDate)} – ${formatDate(endDate)}`;
 }
 
+function getTripDurationDays(startDate: string, endDate: string): number {
+  const start = new Date(`${startDate}T00:00:00.000Z`).getTime();
+  const end = new Date(`${endDate}T00:00:00.000Z`).getTime();
+  return Math.max(1, Math.floor((end - start) / 86_400_000) + 1);
+}
+
 function TripCard({ trip }: { trip: Trip }) {
   const isUpcoming = trip.status === 'upcoming';
 
@@ -89,6 +96,10 @@ function TripCard({ trip }: { trip: Trip }) {
           <CalendarDays className="h-4 w-4 text-gold-600" />
           <span>{formatDateRange(trip.startDate, trip.endDate)}</span>
         </div>
+        <p className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
+          <Clock3 className="h-4 w-4 text-gold-600" />
+          {getTripDurationDays(trip.startDate, trip.endDate)} days
+        </p>
       </CardContent>
     </Card>
   );

@@ -278,8 +278,9 @@ export function DashboardOverviewPage() {
 
       <section aria-label="Trip statistics" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {statCards.map(({ label, value, note, icon: Icon }) => {
+          const isShortcut = label === 'Upcoming' || label === 'Completed';
           const card = (
-            <Card className={label === 'Upcoming' ? 'h-full transition-shadow hover:shadow-md' : ''}>
+            <Card className={isShortcut ? 'h-full transition-shadow hover:shadow-md' : 'h-full'}>
               <CardContent className="flex items-start justify-between gap-3 p-5">
                 <div>
                   <p className="text-sm font-medium text-muted-foreground">{label}</p>
@@ -289,6 +290,9 @@ export function DashboardOverviewPage() {
                   <p className="mt-1 text-xs text-muted-foreground">{note}</p>
                   {label === 'Upcoming' && (
                     <p className="mt-2 text-xs font-semibold text-charcoal-800">View trip list</p>
+                  )}
+                  {label === 'Completed' && (
+                    <p className="mt-2 text-xs font-semibold text-charcoal-800">View past journeys</p>
                   )}
                 </div>
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/20 text-charcoal-900">
@@ -303,6 +307,15 @@ export function DashboardOverviewPage() {
               key={label}
               href="#upcoming-trips-heading"
               aria-label={`Upcoming trips: ${value}. View trip list`}
+              className="block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {card}
+            </a>
+          ) : label === 'Completed' ? (
+            <a
+              key={label}
+              href="#past-journeys"
+              aria-label={`Completed trips: ${value}. View past journeys`}
               className="block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {card}

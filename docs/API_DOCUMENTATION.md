@@ -35,5 +35,10 @@ Error:
 ### Demo Sample Data
 - `GET /api/v1/demo/:role` — Protected (`Bearer <token>`). Enforces `req.user.role === role` and returns isolated read-only sample data.
 
+### AI Trip Planner
+- `GET /api/v1/trips` — User/admin-authenticated. Returns saved itineraries belonging to the authenticated account.
+- `POST /api/v1/trips/plan` — User/admin-authenticated. Generates a day-by-day itinerary from `{ destination, startDate, endDate, interests, pace, budget, travelers }`. Plans are limited to 14 days. Configure `AI_API_KEY` in `apps/backend/.env` using the backend environment example; the key remains server-side. If no key is set, the endpoint responds with `AI_NOT_CONFIGURED`. Demo sessions are read-only.
+- `POST /api/v1/trips` — User/admin-authenticated. Persists a validated generated itinerary to the authenticated account.
+
 ### Uploads
 - `POST /api/v1/uploads/image` — Protected (`Bearer <token>`). `multipart/form-data` field `image` (JPEG, PNG, WebP, GIF; max 5MB). Returns `{ filename, originalName, mimeType, size, url }`.

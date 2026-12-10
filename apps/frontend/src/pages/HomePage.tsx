@@ -15,6 +15,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
 import { PopularDestinationsSection } from '@/features/home/PopularDestinationsSection';
+import { RecentlyViewedDestinationsSection } from '@/features/home/RecentlyViewedDestinationsSection';
 import { type DemoRole, getDashboardPathForRole, useAuthStore } from '@/store/authStore';
 
 interface DemoCardItem {
@@ -137,6 +138,8 @@ export function HomePage() {
       </section>
 
       <PopularDestinationsSection />
+
+      <RecentlyViewedDestinationsSection />
 
       <section className="rounded-2xl border border-border bg-card p-6 sm:p-8">
         <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">

@@ -20,6 +20,12 @@ export async function listPackages(req: Request, res: Response): Promise<Respons
   const query = req.query as unknown as PackageListQuery;
   const filter: Record<string, unknown> = {};
   if (query.category) filter.category = query.category;
+  if (query.minPrice !== undefined || query.maxPrice !== undefined) {
+    filter.price = {
+      ...(query.minPrice !== undefined ? { $gte: query.minPrice } : {}),
+      ...(query.maxPrice !== undefined ? { $lte: query.maxPrice } : {}),
+    };
+  }
   if (query.search) {
     const pattern = new RegExp(query.search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
     filter.$or = [

@@ -20,12 +20,12 @@ describe('Travel package APIs', () => {
     vi.spyOn(TravelPackage, 'find').mockReturnValue(chain as unknown as ReturnType<typeof TravelPackage.find>);
     vi.spyOn(TravelPackage, 'countDocuments').mockResolvedValue(1);
     vi.spyOn(TravelPackage, 'distinct').mockResolvedValue(['cultural']);
-    const response = await request(app).get('/api/v1/packages').query({ category: 'cultural', search: 'Kyoto', sort: 'price-low', page: 1, limit: 12 });
+    const response = await request(app).get('/api/v1/packages').query({ category: 'cultural', search: 'Kyoto', minPrice: 1000, maxPrice: 4000, sort: 'price-low', page: 1, limit: 12 });
     expect(response.status).toBe(200);
     expect(response.body.data.items[0]).toMatchObject({ id: item._id, slug: item.slug, price: 3450 });
     expect(response.body.data.filters.categories).toEqual(['cultural']);
     expect(response.body.meta.pagination).toMatchObject({ page: 1, total: 1, hasMore: false });
-    expect(TravelPackage.find).toHaveBeenCalledWith({ category: 'cultural', $or: [expect.objectContaining({ title: expect.any(RegExp) }), expect.objectContaining({ destinations: expect.any(RegExp) }), expect.objectContaining({ description: expect.any(RegExp) })] });
+    expect(TravelPackage.find).toHaveBeenCalledWith({ category: 'cultural', price: { $gte: 1000, $lte: 4000 }, $or: [expect.objectContaining({ title: expect.any(RegExp) }), expect.objectContaining({ destinations: expect.any(RegExp) }), expect.objectContaining({ description: expect.any(RegExp) })] });
   });
 
   it('returns package detail by slug and 404s for unknown packages', async () => {
@@ -41,6 +41,12 @@ describe('Travel package APIs', () => {
 
   it('validates unsupported package categories', async () => {
     const response = await request(app).get('/api/v1/packages').query({ category: 'luxury' });
+    expect(response.status).toBe(400);
+    expect(response.body.code).toBe('VALIDATION_ERROR');
+  });
+
+  it('rejects an inverted package price range', async () => {
+    const response = await request(app).get('/api/v1/packages').query({ minPrice: 4000, maxPrice: 1000 });
     expect(response.status).toBe(400);
     expect(response.body.code).toBe('VALIDATION_ERROR');
   });

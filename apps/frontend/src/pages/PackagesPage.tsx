@@ -22,6 +22,8 @@ export function PackagesPage() {
   const search = searchParams.get('q') ?? '';
   const category = (searchParams.get('category') as DestinationCategory | null) ?? '';
   const sort = (searchParams.get('sort') as PackageSort | null) ?? 'featured';
+  const minPrice = searchParams.get('minPrice') ?? '';
+  const maxPrice = searchParams.get('maxPrice') ?? '';
   const [packages, setPackages] = useState<TravelPackage[]>([]);
   const [total, setTotal] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
@@ -58,12 +60,12 @@ export function PackagesPage() {
     const controller = new AbortController();
     setIsLoading(true);
     setError(null);
-    void fetchPackages({ search: search || undefined, category: category || undefined, sort, page: 1, limit: 24 }, controller.signal)
+    void fetchPackages({ search: search || undefined, category: category || undefined, minPrice: minPrice ? Number(minPrice) : undefined, maxPrice: maxPrice ? Number(maxPrice) : undefined, sort, page: 1, limit: 24 }, controller.signal)
       .then((result) => { setPackages(result.data.items); setTotal(result.pagination.total); })
       .catch((reason: unknown) => { if (!controller.signal.aborted) setError(getApiErrorMessage(reason, 'Unable to load travel packages')); })
       .finally(() => { if (!controller.signal.aborted) setIsLoading(false); });
     return () => controller.abort();
-  }, [search, category, sort, retry]);
+  }, [search, category, minPrice, maxPrice, sort, retry]);
 
   const updateParam = (key: string, value: string) => {
     const next = new URLSearchParams(searchParams);
@@ -114,13 +116,15 @@ export function PackagesPage() {
         <div className="grid gap-3 rounded-xl border border-border bg-card p-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_auto_auto]">
           <label className="relative block"><span className="sr-only">Search packages or destinations</span><Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-muted-foreground" /><Input className="pl-9" placeholder="Search packages or destinations" value={search} onChange={(event) => updateParam('q', event.target.value)} /></label>
           <label><span className="sr-only">Package category</span><select aria-label="Package category" value={category} onChange={(event) => updateParam('category', event.target.value)} className="h-10 w-full rounded-lg border border-input bg-card px-3 text-sm sm:min-w-44"><option value="">All categories</option>{categories.slice(1).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+          <label><span className="sr-only">Minimum price</span><Input aria-label="Minimum price" type="number" min="0" placeholder="Min price" value={minPrice} onChange={(event) => updateParam('minPrice', event.target.value)} /></label>
+          <label><span className="sr-only">Maximum price</span><Input aria-label="Maximum price" type="number" min="0" placeholder="Max price" value={maxPrice} onChange={(event) => updateParam('maxPrice', event.target.value)} /></label>
           <label><span className="sr-only">Sort packages</span><select aria-label="Sort packages" value={sort} onChange={(event) => updateParam('sort', event.target.value)} className="h-10 w-full rounded-lg border border-input bg-card px-3 text-sm sm:min-w-44"><option value="featured">Featured first</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="duration">Shortest duration</option></select></label>
           <div className="flex gap-2 overflow-x-auto pb-1 sm:col-span-2 lg:col-span-3" aria-label="Filter by category">
             {categories.map(([value, label]) => <button key={value} type="button" onClick={() => updateParam('category', value === 'all' ? '' : value)} aria-pressed={category === value || (!category && value === 'all')} className={`shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition-colors ${category === value || (!category && value === 'all') ? 'border-charcoal-900 bg-charcoal-900 text-cream-50' : 'border-border bg-card text-charcoal-900 hover:bg-secondary'}`}>{label}</button>)}
           </div>
         </div>
 
-        <div className="flex items-end justify-between gap-4"><div><h2 id="package-results-heading" className="text-2xl font-bold text-charcoal-900">Find your next journey</h2><p className="mt-1 text-sm text-muted-foreground">{isLoading ? 'Loading packages…' : `${total} package${total === 1 ? '' : 's'} available`}</p></div>{(search || category || sort !== 'featured') && <Button variant="ghost" size="sm" onClick={() => setSearchParams({}, { replace: true })}>Clear filters</Button>}</div>
+        <div className="flex items-end justify-between gap-4"><div><h2 id="package-results-heading" className="text-2xl font-bold text-charcoal-900">Find your next journey</h2><p className="mt-1 text-sm text-muted-foreground">{isLoading ? 'Loading packages…' : `${total} package${total === 1 ? '' : 's'} available`}</p></div>{(search || category || minPrice || maxPrice || sort !== 'featured') && <Button variant="ghost" size="sm" onClick={() => setSearchParams({}, { replace: true })}>Clear filters</Button>}</div>
 
         {showSaved ? savedLoading ? <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" role="status" aria-label="Loading saved packages">{Array.from({ length: 2 }, (_, index) => <div key={index} className="animate-pulse rounded-xl border border-border bg-card p-6"><div className="h-5 w-2/3 rounded bg-cream-200" /></div>)}</div>
           : savedError ? <Card><CardContent className="py-12 text-center"><p role="alert" className="text-sm text-destructive">{savedError}</p><Button className="mt-3" variant="outline" onClick={() => setSavedSlugs([...savedSlugs])}>Try again</Button></CardContent></Card>

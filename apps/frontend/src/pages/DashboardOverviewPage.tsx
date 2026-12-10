@@ -507,7 +507,7 @@ export function DashboardOverviewPage() {
                   onClick={() => setIsCreateOpen(true)}
                 >
                   <Plus className="h-4 w-4" />
-                  Plan your first trip
+                  {overview.stats.totalTrips > 0 ? 'Plan your next trip' : 'Plan your first trip'}
                 </Button>
               )}
             </CardContent>

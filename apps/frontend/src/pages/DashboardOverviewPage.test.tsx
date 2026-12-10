@@ -79,6 +79,22 @@ describe('DashboardOverviewPage', () => {
     expect(screen.getByText('AI Trip Planner')).toBeInTheDocument();
   });
 
+  it('suggests a next trip when the traveler has past trips but no upcoming trips', async () => {
+    apiGet.mockResolvedValueOnce(
+      response({
+        ...emptyOverview,
+        trips: [{ ...savedTrip, status: 'completed' }],
+        stats: { totalTrips: 1, upcomingTrips: 0, completedTrips: 1, destinations: 1 },
+        nextDeparture: null,
+      })
+    );
+
+    render(<DashboardOverviewPage />);
+
+    expect(await screen.findByRole('button', { name: 'Plan your next trip' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Plan your first trip' })).not.toBeInTheDocument();
+  });
+
   it('announces whether the trip form is expanded from both plan buttons', async () => {
     apiGet.mockResolvedValueOnce(response(emptyOverview));
     render(<DashboardOverviewPage />);

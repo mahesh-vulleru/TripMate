@@ -84,7 +84,9 @@ function TripCard({ trip }: { trip: Trip }) {
       <CardContent className="p-5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 space-y-2">
-            <h3 className="truncate font-bold text-charcoal-900">{trip.title}</h3>
+            <h3 className="truncate font-bold text-charcoal-900" title={trip.title}>
+              {trip.title}
+            </h3>
             <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
               <MapPin className="h-4 w-4 shrink-0" />
               <span className="truncate" title={trip.destination}>

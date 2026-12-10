@@ -290,7 +290,7 @@ describe('DashboardOverviewPage', () => {
       });
     });
     expect(await screen.findByText('Kyoto getaway')).toBeInTheDocument();
-    expect(screen.getByText('Kyoto getaway')).toHaveAttribute('title', 'Kyoto getaway');
+    expect(screen.getByText('Kyoto getaway')).toHaveAttribute('title', savedTrip.title);
     expect(screen.getByText('Kyoto, Japan')).toHaveAttribute('title', 'Kyoto, Japan');
     expect(screen.getByText('6 days')).toBeInTheDocument();
     expect(screen.getByText('Kyoto getaway was added to your trips.')).toBeInTheDocument();

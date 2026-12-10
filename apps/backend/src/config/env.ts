@@ -12,6 +12,9 @@ const envSchema = z.object({
   CORS_ORIGIN: z.string().default('http://localhost:5173'),
   MAX_FILE_SIZE_MB: z.coerce.number().positive().default(5),
   UPLOAD_DIR: z.string().default('uploads'),
+  AI_API_KEY: z.string().optional(),
+  AI_MODEL: z.string().min(1).default('gpt-4o-mini'),
+  AI_BASE_URL: z.string().url().default('https://api.openai.com/v1'),
   ENABLE_DEMO_MODE: z
     .string()
     .optional()

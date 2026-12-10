@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Badge } from '@/components/ui/Badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
+import { AITripPlanner } from '@/features/trips/AITripPlanner';
 import { UpcomingTripsSection } from '@/features/trips/UpcomingTripsSection';
 import { apiClient, type ApiSuccessResponse } from '@/lib/api';
 import { type DemoRole, useAuthStore } from '@/store/authStore';
@@ -61,6 +62,7 @@ export function RoleDashboardPage({ title, description, roleKey }: RoleDashboard
       </Card>
 
       {roleKey === 'user' && <UpcomingTripsSection />}
+      {roleKey === 'user' && <AITripPlanner />}
 
       {user?.isDemo && (
         <div className="grid gap-4 md:grid-cols-2">

@@ -4,6 +4,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent } from '@/components/ui/Card';
 import type { TravelPackage } from './types';
+import { SavedPackageButton } from './SavedPackageButton';
 
 interface PackageCardProps { travelPackage: TravelPackage }
 
@@ -28,6 +29,7 @@ export function PackageCard({ travelPackage }: PackageCardProps) {
           <h2 className="text-xl font-bold text-charcoal-900">{travelPackage.title}</h2>
           <p className="mt-2 line-clamp-2 text-sm leading-6 text-muted-foreground">{travelPackage.description}</p>
         </div>
+        <div><SavedPackageButton slug={travelPackage.slug} title={travelPackage.title} /></div>
         <p className="flex items-center gap-2 text-sm text-muted-foreground"><CalendarDays className="h-4 w-4 text-gold-600" />{travelPackage.duration}</p>
         <div className="flex flex-wrap gap-2">
           {travelPackage.includedServices.slice(0, 2).map((service) => <Badge key={service} variant="secondary" className="font-normal">{service}</Badge>)}

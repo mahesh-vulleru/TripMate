@@ -9,6 +9,7 @@ import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import authRoutes from './modules/auth/auth.routes.js';
 import demoRoutes from './modules/demo/demo.routes.js';
 import healthRoutes from './modules/health/health.routes.js';
+import tripRoutes from './modules/trips/trips.routes.js';
 import uploadRoutes from './modules/uploads/upload.routes.js';
 
 export function createApp() {
@@ -44,6 +45,7 @@ export function createApp() {
   app.use('/api/v1/health', healthRoutes);
   app.use('/api/v1/auth', authRoutes);
   app.use('/api/v1/demo', demoRoutes);
+  app.use('/api/v1/trips', tripRoutes);
   app.use('/api/v1/uploads', uploadRoutes);
 
   app.use(notFoundHandler);

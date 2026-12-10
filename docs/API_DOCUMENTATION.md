@@ -35,5 +35,9 @@ Error:
 ### Demo Sample Data
 - `GET /api/v1/demo/:role` — Protected (`Bearer <token>`). Enforces `req.user.role === role` and returns isolated read-only sample data.
 
+### Traveler Trips
+- `GET /api/v1/trips/overview` — User/admin-authenticated. Returns only the authenticated account's trips, status counts, destination count, and next departure. User demo sessions receive isolated read-only sample trips.
+- `POST /api/v1/trips` — User/admin-authenticated. Creates a persisted trip from `{ title, destination, startDate, endDate }`; dates use `YYYY-MM-DD` and `endDate` must be on or after `startDate`. Demo sessions cannot create trips.
+
 ### Uploads
 - `POST /api/v1/uploads/image` — Protected (`Bearer <token>`). `multipart/form-data` field `image` (JPEG, PNG, WebP, GIF; max 5MB). Returns `{ filename, originalName, mimeType, size, url }`.

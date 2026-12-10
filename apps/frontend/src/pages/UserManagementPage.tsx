@@ -435,26 +435,48 @@ export function UserManagementPage() {
       >
         <Pencil className="h-4 w-4" />
       </Button>
-      <Button
-        variant="ghost"
-        size="sm"
-        disabled={busyId === user.id || user.id === currentUser?.id}
-        aria-label={`${user.isActive ? 'Deactivate' : 'Activate'} ${user.name}`}
-        title={
-          user.id === currentUser?.id
-            ? 'You cannot deactivate your own account'
-            : undefined
-        }
-        onClick={() => void toggleStatus(user)}
-      >
-        {busyId === user.id ? (
-          <Loader2 className="h-4 w-4 animate-spin" />
-        ) : user.isActive ? (
-          <UserRoundX className="h-4 w-4" />
-        ) : (
-          <UserRoundCheck className="h-4 w-4" />
-        )}
-      </Button>
+      {user.isActive ? (
+        <Button
+          variant="ghost"
+          size="sm"
+          disabled={busyId === user.id || user.id === currentUser?.id}
+          aria-label={`Deactivate ${user.name}`}
+          title={
+            user.id === currentUser?.id
+              ? 'You cannot deactivate your own account'
+              : undefined
+          }
+          onClick={() => void toggleStatus(user)}
+        >
+          {busyId === user.id ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <UserRoundX className="h-4 w-4" />
+          )}
+        </Button>
+      ) : (
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={busyId === user.id || user.id === currentUser?.id}
+          aria-label={`Activate ${user.name}`}
+          title={
+            user.id === currentUser?.id
+              ? 'You cannot activate your own account'
+              : undefined
+          }
+          onClick={() => void toggleStatus(user)}
+        >
+          {busyId === user.id ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <>
+              <UserRoundCheck className="h-4 w-4" />
+              <span>Activate</span>
+            </>
+          )}
+        </Button>
+      )}
       <Button
         variant="ghost"
         size="sm"

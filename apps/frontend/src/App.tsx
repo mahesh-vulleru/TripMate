@@ -8,6 +8,8 @@ import { UserLayout } from '@/layouts/UserLayout';
 import { HomePage } from '@/pages/HomePage';
 import { DestinationDetailPage } from '@/pages/DestinationDetailPage';
 import { ExplorePage } from '@/pages/ExplorePage';
+import { PackagesPage } from '@/pages/PackagesPage';
+import { PackageDetailPage } from '@/pages/PackageDetailPage';
 import { LoginPage } from '@/pages/LoginPage';
 import { AdminOverviewPage } from '@/pages/AdminOverviewPage';
 import { RegisterPage } from '@/pages/RegisterPage';
@@ -29,6 +31,8 @@ export function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/explore" element={<ExplorePage />} />
           <Route path="/explore/:slug" element={<DestinationDetailPage />} />
+          <Route path="/packages" element={<PackagesPage />} />
+          <Route path="/packages/:slug" element={<PackageDetailPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/unauthorized" element={<UnauthorizedPage />} />

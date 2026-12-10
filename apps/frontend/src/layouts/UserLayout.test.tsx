@@ -22,9 +22,9 @@ describe('UserLayout navigation', () => {
     );
 
     const desktopNav = within(screen.getByRole('navigation', { name: 'Traveler navigation' }));
-    expect(desktopNav.getByRole('link', { name: 'Overview' })).toHaveAttribute('href', '#dashboard-overview');
-    expect(desktopNav.getByRole('link', { name: 'Upcoming trips' })).toHaveAttribute('href', '#upcoming-trips');
-    expect(desktopNav.getByRole('link', { name: 'Past journeys' })).toHaveAttribute('href', '#past-journeys');
+    expect(desktopNav.getByRole('link', { name: 'Overview' })).toHaveAttribute('href', '/dashboard#dashboard-overview');
+    expect(desktopNav.getByRole('link', { name: 'Upcoming trips' })).toHaveAttribute('href', '/dashboard/trips/upcoming');
+    expect(desktopNav.getByRole('link', { name: 'Past journeys' })).toHaveAttribute('href', '/dashboard/trips/past');
     expect(desktopNav.getByRole('link', { name: 'Explore destinations' })).toHaveAttribute('href', '/explore');
     expect(screen.getByRole('navigation', { name: 'Quick traveler navigation' })).toBeInTheDocument();
   });

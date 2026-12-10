@@ -13,23 +13,20 @@ interface TravelerNavigationItem {
 
 function TravelerNavigationLink({ item, compact = false }: { item: TravelerNavigationItem; compact?: boolean }) {
   const Icon = item.icon;
-  const target = item.to.startsWith('/dashboard#') ? item.to.slice('/dashboard'.length) : item.to;
   const className = compact
     ? 'flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium text-charcoal-800 hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
     : 'flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-charcoal-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
   const content = <><Icon className="h-4 w-4" />{item.label}</>;
 
-  return target.startsWith('#')
-    ? <a href={target} className={className}>{content}</a>
-    : <Link to={target} className={className}>{content}</Link>;
+  return <Link to={item.to} className={className}>{content}</Link>;
 }
 
 export function UserLayout() {
   const { user, logout } = useAuthStore();
   const navigation = [
     { label: 'Overview', to: '/dashboard#dashboard-overview', icon: LayoutDashboard },
-    { label: 'Upcoming trips', to: '/dashboard#upcoming-trips', icon: CalendarDays },
-    { label: 'Past journeys', to: '/dashboard#past-journeys', icon: History },
+    { label: 'Upcoming trips', to: '/dashboard/trips/upcoming', icon: CalendarDays },
+    { label: 'Past journeys', to: '/dashboard/trips/past', icon: History },
     { label: 'Explore destinations', to: '/explore', icon: MapPinned },
   ];
 

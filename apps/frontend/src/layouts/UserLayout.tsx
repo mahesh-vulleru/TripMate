@@ -1,5 +1,6 @@
 import {
   CalendarDays,
+  CalendarRange,
   Compass,
   Heart,
   History,
@@ -76,6 +77,11 @@ export function UserLayout() {
       label: 'Saved destinations',
       to: '/dashboard/saved',
       icon: Heart,
+    },
+    {
+      label: 'Trip calendar',
+      to: '/dashboard/calendar',
+      icon: CalendarRange,
     },
     {
       label: 'Explore destinations',

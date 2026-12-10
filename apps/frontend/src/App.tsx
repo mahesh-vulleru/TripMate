@@ -8,6 +8,7 @@ import { UserLayout } from '@/layouts/UserLayout';
 import { HomePage } from '@/pages/HomePage';
 import { DashboardOverviewPage } from '@/pages/DashboardOverviewPage';
 import { TravelerTripsPage } from '@/pages/TravelerTripsPage';
+import { TravelerCalendarPage } from '@/pages/TravelerCalendarPage';
 import { DestinationDetailPage } from '@/pages/DestinationDetailPage';
 import { ExplorePage } from '@/pages/ExplorePage';
 import { PackagesPage } from '@/pages/PackagesPage';
@@ -50,6 +51,7 @@ export function App() {
               element={<DashboardOverviewPage />}
             />
             <Route path="/my-trips" element={<MyTripsPage />} />
+            <Route path="/dashboard/calendar" element={<TravelerCalendarPage />} />
             <Route
               path="/dashboard/trips/upcoming"
               element={<TravelerTripsPage status="upcoming" />}

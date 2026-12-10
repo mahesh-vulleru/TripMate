@@ -1,9 +1,10 @@
-import { ArrowLeft, CalendarDays, Clock3, Compass, MapPin, RefreshCw } from 'lucide-react';
+import { ArrowLeft, CalendarDays, Clock3, Compass, MapPin, RefreshCw, Search } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent } from '@/components/ui/Card';
+import { Input } from '@/components/ui/Input';
 import { apiClient, type ApiSuccessResponse, getApiErrorMessage } from '@/lib/api';
 
 interface TravelerTrip {
@@ -37,12 +38,18 @@ function getDuration(startDate: string, endDate: string): number {
 }
 
 export function TravelerTripsPage({ status }: TravelerTripsPageProps) {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [trips, setTrips] = useState<TravelerTrip[]>([]);
   const [readOnly, setReadOnly] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [retry, setRetry] = useState(0);
   const isUpcoming = status === 'upcoming';
+  const search = searchParams.get('q') ?? '';
+  const defaultSort = isUpcoming ? 'date-asc' : 'date-desc';
+  const sort = searchParams.get('sort') === 'date-asc' || searchParams.get('sort') === 'date-desc'
+    ? searchParams.get('sort')!
+    : defaultSort;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -62,6 +69,19 @@ export function TravelerTripsPage({ status }: TravelerTripsPageProps) {
   }, [isUpcoming, retry, status]);
 
   const title = isUpcoming ? 'Upcoming trips' : 'Past journeys';
+  const visibleTrips = trips
+    .filter((trip) => `${trip.title} ${trip.destination}`.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()))
+    .sort((left, right) => sort === 'date-asc'
+      ? left.startDate.localeCompare(right.startDate)
+      : right.startDate.localeCompare(left.startDate));
+  const hasFilters = Boolean(search) || sort !== defaultSort;
+
+  const updateFilter = (key: 'q' | 'sort', value: string) => {
+    const next = new URLSearchParams(searchParams);
+    if (value && !(key === 'sort' && value === defaultSort)) next.set(key, value);
+    else next.delete(key);
+    setSearchParams(next, { replace: true });
+  };
 
   return (
     <div className="mx-auto max-w-7xl space-y-7">
@@ -77,6 +97,29 @@ export function TravelerTripsPage({ status }: TravelerTripsPageProps) {
         </div>
         {readOnly && <Badge variant="secondary">Read-only demo</Badge>}
       </div>
+
+      {!isLoading && !error && trips.length > 0 && (
+        <div className="grid gap-3 rounded-xl border border-border bg-card p-4 sm:grid-cols-[minmax(0,1fr)_auto_auto]">
+          <label className="relative block">
+            <span className="sr-only">Search {title.toLowerCase()} by trip or destination</span>
+            <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+            <Input className="pl-9" placeholder="Search trips or destinations" value={search} onChange={(event) => updateFilter('q', event.target.value)} />
+          </label>
+          <label>
+            <span className="sr-only">Sort {title.toLowerCase()}</span>
+            <select aria-label={`Sort ${title.toLowerCase()}`} value={sort} onChange={(event) => updateFilter('sort', event.target.value)} className="h-10 w-full rounded-lg border border-input bg-card px-3 text-sm sm:min-w-48">
+              {isUpcoming ? <><option value="date-asc">Soonest departure</option><option value="date-desc">Farthest departure</option></> : <><option value="date-desc">Most recent first</option><option value="date-asc">Oldest first</option></>}
+            </select>
+          </label>
+          {hasFilters && <Button type="button" variant="ghost" onClick={() => setSearchParams({}, { replace: true })}>Clear filters</Button>}
+        </div>
+      )}
+
+      {!isLoading && !error && trips.length > 0 && (
+        <p className="text-sm text-muted-foreground" aria-live="polite">
+          Showing {visibleTrips.length} of {trips.length} {trips.length === 1 ? 'trip' : 'trips'}
+        </p>
+      )}
 
       {isLoading ? (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" role="status" aria-label={`Loading ${title.toLowerCase()}`}>
@@ -96,9 +139,14 @@ export function TravelerTripsPage({ status }: TravelerTripsPageProps) {
           </p>
           {isUpcoming && !readOnly && <Link to="/dashboard" className="mt-5"><Button>Plan a trip</Button></Link>}
         </CardContent></Card>
+      ) : visibleTrips.length === 0 ? (
+        <Card><CardContent className="flex flex-col items-center py-12 text-center">
+          <h2 className="text-lg font-bold text-charcoal-900">No trips match your search</h2>
+          <p className="mt-2 text-sm text-muted-foreground">Try another trip name or destination.</p>
+        </CardContent></Card>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {trips.map((trip) => (
+          {visibleTrips.map((trip) => (
             <Card key={trip.id} className="overflow-hidden">
               <div className={`h-1 ${isUpcoming ? 'bg-primary' : 'bg-charcoal-700'}`} />
               <CardContent className="space-y-4 p-5">

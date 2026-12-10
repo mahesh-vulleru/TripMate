@@ -44,18 +44,36 @@ function renderPage() {
 
 beforeEach(() => {
   vi.mocked(fetchPackage).mockReset().mockResolvedValue(japanPackage);
-  Object.defineProperty(navigator, 'share', { configurable: true, value: undefined });
+  Object.defineProperty(navigator, 'share', {
+    configurable: true,
+    value: undefined,
+  });
   Object.defineProperty(navigator, 'clipboard', {
     configurable: true,
     value: { writeText: vi.fn().mockResolvedValue(undefined) },
   });
 });
 
-describe('PackageDetailPage traveler estimate', () => {
+describe('PackageDetailPage', () => {
+  it('shows the per-day estimate using persisted price and duration', async () => {
+    renderPage();
+
+    expect(
+      await screen.findByRole('heading', { name: japanPackage.title }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        (_, element) => element?.textContent === 'About US$345 per day',
+      ),
+    ).toBeInTheDocument();
+  });
+
   it('recalculates the estimated total for the selected traveler count', async () => {
     renderPage();
 
-    expect(await screen.findByText(/Estimated total for 1 traveler:/)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/Estimated total for 1 traveler:/),
+    ).toBeInTheDocument();
     fireEvent.change(screen.getByRole('spinbutton', { name: 'Travelers' }), {
       target: { value: '3' },
     });
@@ -72,7 +90,10 @@ describe('PackageDetailPage sharing', () => {
 
   it('uses the native share sheet when available', async () => {
     const share = vi.fn().mockResolvedValue(undefined);
-    Object.defineProperty(navigator, 'share', { configurable: true, value: share });
+    Object.defineProperty(navigator, 'share', {
+      configurable: true,
+      value: share,
+    });
     renderPage();
 
     fireEvent.click(await screen.findByRole('button', { name: 'Share package' }));
@@ -92,8 +113,12 @@ describe('PackageDetailPage sharing', () => {
 
     fireEvent.click(await screen.findByRole('button', { name: 'Share package' }));
 
-    expect(navigator.clipboard.writeText).toHaveBeenCalledWith(window.location.href);
-    expect(await screen.findByRole('status')).toHaveTextContent('Package link copied.');
+    expect(navigator.clipboard.writeText).toHaveBeenCalledWith(
+      window.location.href,
+    );
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      'Package link copied.',
+    );
   });
 
   it('shows helpful feedback if sharing and copying fail', async () => {

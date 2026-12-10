@@ -54,7 +54,9 @@ export function PackageDetailPage() {
   if (error || !travelPackage) {
     return (
       <div className="mx-auto max-w-xl px-4 py-20 text-center">
-        <h1 className="text-2xl font-bold text-charcoal-900">Package unavailable</h1>
+        <h1 className="text-2xl font-bold text-charcoal-900">
+          Package unavailable
+        </h1>
         <p role="alert" className="mt-3 text-sm text-muted-foreground">
           {error ?? 'This travel package does not exist.'}
         </p>
@@ -68,17 +70,18 @@ export function PackageDetailPage() {
     );
   }
 
-  const price = new Intl.NumberFormat(undefined, {
-    style: 'currency',
-    currency: travelPackage.currency,
-    maximumFractionDigits: 0,
-  }).format(travelPackage.price);
+  const formatPrice = (amount: number) =>
+    new Intl.NumberFormat(undefined, {
+      style: 'currency',
+      currency: travelPackage.currency,
+      maximumFractionDigits: 0,
+    }).format(amount);
 
-  const groupPrice = new Intl.NumberFormat(undefined, {
-    style: 'currency',
-    currency: travelPackage.currency,
-    maximumFractionDigits: 0,
-  }).format(travelPackage.price * travelerCount);
+  const price = formatPrice(travelPackage.price);
+  const dailyPrice = formatPrice(
+    travelPackage.price / travelPackage.durationDays,
+  );
+  const groupPrice = formatPrice(travelPackage.price * travelerCount);
 
   const sharePackage = async () => {
     setShareMessage(null);
@@ -152,14 +155,18 @@ export function PackageDetailPage() {
 
           <div className="mt-8 space-y-7">
             <section>
-              <h2 className="text-xl font-bold text-charcoal-900">About this journey</h2>
+              <h2 className="text-xl font-bold text-charcoal-900">
+                About this journey
+              </h2>
               <p className="mt-3 leading-7 text-muted-foreground">
                 {travelPackage.description}
               </p>
             </section>
 
             <section>
-              <h2 className="text-xl font-bold text-charcoal-900">Journey highlights</h2>
+              <h2 className="text-xl font-bold text-charcoal-900">
+                Journey highlights
+              </h2>
               <ul className="mt-4 grid gap-3 sm:grid-cols-2">
                 {travelPackage.highlights.map((highlight) => (
                   <li
@@ -204,8 +211,15 @@ export function PackageDetailPage() {
             </p>
 
             <div className="border-t border-border pt-5">
-              <p className="text-sm text-muted-foreground">Package price per traveler</p>
-              <p className="mt-1 text-3xl font-extrabold text-charcoal-900">{price}</p>
+              <p className="text-sm text-muted-foreground">
+                Package price per traveler
+              </p>
+              <p className="mt-1 text-3xl font-extrabold text-charcoal-900">
+                {price}
+              </p>
+              <p className="mt-2 text-sm text-muted-foreground">
+                About {dailyPrice} per day
+              </p>
 
               <label className="mt-4 block text-sm font-medium text-charcoal-900">
                 Travelers
@@ -227,7 +241,9 @@ export function PackageDetailPage() {
               <p className="mt-3 text-sm text-muted-foreground">
                 Estimated total for {travelerCount}{' '}
                 {travelerCount === 1 ? 'traveler' : 'travelers'}:{' '}
-                <span className="font-semibold text-charcoal-900">{groupPrice}</span>
+                <span className="font-semibold text-charcoal-900">
+                  {groupPrice}
+                </span>
               </p>
             </div>
 
@@ -251,7 +267,9 @@ export function PackageDetailPage() {
             )}
 
             <div className="space-y-3 border-t border-border pt-5">
-              <p className="text-sm font-semibold text-charcoal-900">Destinations</p>
+              <p className="text-sm font-semibold text-charcoal-900">
+                Destinations
+              </p>
               {travelPackage.destinations.map((destination, index) => (
                 <Link
                   key={travelPackage.destinationSlugs[index] ?? destination}

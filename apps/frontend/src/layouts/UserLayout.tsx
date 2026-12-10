@@ -1,5 +1,5 @@
-import { Compass, LayoutDashboard, LogOut } from 'lucide-react';
-import { Link, Outlet } from 'react-router-dom';
+import { Compass, LayoutDashboard, LogOut, MapPinned } from 'lucide-react';
+import { Link, NavLink, Outlet } from 'react-router-dom';
 import { DemoModeBanner } from '@/components/demo/DemoModeBanner';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -19,13 +19,28 @@ export function UserLayout() {
         </Link>
 
         <nav className="flex-1 space-y-1">
-          <Link
+          <NavLink
             to="/dashboard"
-            className="flex items-center gap-2 rounded-lg bg-secondary px-3 py-2 text-sm font-medium text-charcoal-900"
+            className={({ isActive }) =>
+              `flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium ${
+                isActive ? 'bg-secondary text-charcoal-900' : 'text-muted-foreground hover:bg-secondary'
+              }`
+            }
           >
             <LayoutDashboard className="h-4 w-4" />
             Traveler Home
-          </Link>
+          </NavLink>
+          <NavLink
+            to="/my-trips"
+            className={({ isActive }) =>
+              `flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium ${
+                isActive ? 'bg-secondary text-charcoal-900' : 'text-muted-foreground hover:bg-secondary'
+              }`
+            }
+          >
+            <MapPinned className="h-4 w-4" />
+            My Trips
+          </NavLink>
         </nav>
 
         <div className="border-t border-border pt-4 space-y-3">
@@ -46,7 +61,32 @@ export function UserLayout() {
           <span className="font-bold md:hidden">TripMate</span>
           <span className="text-xs text-muted-foreground">{user?.email}</span>
         </header>
-        <main className="flex-1 p-6">
+        <nav
+          className="flex gap-2 overflow-x-auto border-b border-border bg-cream-50 px-4 py-2 md:hidden"
+          aria-label="Traveler navigation"
+        >
+          <NavLink
+            to="/dashboard"
+            className={({ isActive }) =>
+              `whitespace-nowrap rounded-lg px-3 py-2 text-xs font-semibold ${
+                isActive ? 'bg-secondary text-charcoal-900' : 'text-muted-foreground'
+              }`
+            }
+          >
+            Traveler Home
+          </NavLink>
+          <NavLink
+            to="/my-trips"
+            className={({ isActive }) =>
+              `whitespace-nowrap rounded-lg px-3 py-2 text-xs font-semibold ${
+                isActive ? 'bg-secondary text-charcoal-900' : 'text-muted-foreground'
+              }`
+            }
+          >
+            My Trips
+          </NavLink>
+        </nav>
+        <main className="flex-1 p-4 sm:p-6">
           <Outlet />
         </main>
       </div>

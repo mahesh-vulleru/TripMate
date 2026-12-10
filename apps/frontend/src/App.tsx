@@ -9,6 +9,7 @@ import { HomePage } from '@/pages/HomePage';
 import { DestinationDetailPage } from '@/pages/DestinationDetailPage';
 import { ExplorePage } from '@/pages/ExplorePage';
 import { LoginPage } from '@/pages/LoginPage';
+import { MyTripsPage } from '@/pages/MyTripsPage';
 import { AdminOverviewPage } from '@/pages/AdminOverviewPage';
 import { RegisterPage } from '@/pages/RegisterPage';
 import { RoleDashboardPage } from '@/pages/RoleDashboardPage';
@@ -46,6 +47,7 @@ export function App() {
                 />
               }
             />
+            <Route path="/my-trips" element={<MyTripsPage />} />
           </Route>
         </Route>
 

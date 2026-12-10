@@ -21,6 +21,9 @@ export function PublicLayout() {
             <Link to="/explore" className="hidden text-sm font-semibold text-charcoal-900 sm:inline">
               Explore
             </Link>
+            <Link to="/packages" className="hidden text-sm font-semibold text-charcoal-900 sm:inline">
+              Packages
+            </Link>
             <a href="/#demo-center">
               <Button variant="secondary" size="sm" className="border border-gold-400/60">
                 <Sparkles className="h-3.5 w-3.5 text-gold-600" />

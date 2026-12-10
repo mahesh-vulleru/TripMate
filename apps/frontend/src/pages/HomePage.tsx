@@ -138,6 +138,17 @@ export function HomePage() {
 
       <PopularDestinationsSection />
 
+      <section className="rounded-2xl border border-border bg-card p-6 sm:p-8">
+        <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+          <div>
+            <Badge>Curated journeys</Badge>
+            <h2 className="mt-2 text-2xl font-bold tracking-tight text-charcoal-900">Ready-made trips, made for you</h2>
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">Explore itineraries with stays, transfers, and memorable experiences already brought together.</p>
+          </div>
+          <Link to="/packages" className="shrink-0"><Button variant="secondary">Explore travel packages</Button></Link>
+        </div>
+      </section>
+
       <section id="demo-center" className="scroll-mt-20 space-y-6">
         <div className="text-center space-y-2">
           <Badge variant="dark">8-Dashboard Demo Center</Badge>

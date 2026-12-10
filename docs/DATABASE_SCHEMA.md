@@ -23,15 +23,16 @@ All Mongoose models use `baseSchemaOptions` (`apps/backend/src/models/baseSchema
 ### `trips`
 | Field | Type | Constraints | Notes |
 | --- | --- | --- | --- |
-| `userId` | ObjectId | required, references `users` | Owner; indexed with creation date |
-| `destination` | String | required, max 120 chars | Destination for the itinerary |
-| `startDate` | String | required, ISO date | Inclusive trip start date |
-| `endDate` | String | required, ISO date | Inclusive trip end date |
-| `interests` | String[] | 1-8 entries | Personalization preferences |
-| `pace` | String | `relaxed`, `balanced`, `packed` | Requested travel pace |
-| `budget` | String | `budget`, `moderate`, `premium` | Requested budget tier |
-| `travelers` | Number | 1-12 | Number of travelers |
-| `summary` | String | required, max 600 chars | AI-generated plan summary |
-| `days` | Embedded day[] | one per trip date, max 14 | Each day includes date, title, and activities |
+| `userId` | ObjectId | required, ref `User` | Trip owner; indexed with `startDate` |
+| `title` | String | optional, 2-80 chars | Used for manually created trips |
+| `destination` | String | required, 2-120 chars | Destination for the trip or itinerary |
+| `startDate` | String | required, `YYYY-MM-DD` | UTC date-only value; indexed with `userId` |
+| `endDate` | String | required, `YYYY-MM-DD` | Must be on or after `startDate` |
+| `interests` | String[] | optional, 1-8 entries | AI itinerary personalization preferences |
+| `pace` | String | optional: `relaxed`, `balanced`, `packed` | Requested travel pace |
+| `budget` | String | optional: `budget`, `moderate`, `premium` | Requested budget tier |
+| `travelers` | Number | optional, 1-12 | Number of travelers |
+| `summary` | String | optional, max 600 chars | AI-generated plan summary |
+| `days` | Embedded day[] | optional, up to 14 | Each itinerary day has date, title, and activities |
 | `createdAt` | Date | auto | Mongoose timestamp |
 | `updatedAt` | Date | auto | Mongoose timestamp |

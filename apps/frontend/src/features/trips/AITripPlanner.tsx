@@ -40,9 +40,11 @@ interface GeneratedItinerary {
   days: ItineraryDay[];
 }
 
-interface SavedTrip extends TripPlanInput, GeneratedItinerary {
+interface SavedTrip extends TripPlanInput {
   id: string;
   createdAt: string;
+  summary?: string;
+  days?: ItineraryDay[];
 }
 
 interface TripForm {
@@ -491,12 +493,12 @@ export function AITripPlanner() {
                         {formatDateRange(trip.startDate, trip.endDate)}
                       </CardDescription>
                     </div>
-                    <Badge variant="secondary">{trip.days.length} days</Badge>
+                    <Badge variant="secondary">{trip.days?.length ?? 'Trip'}{trip.days?.length ? ' days' : ''}</Badge>
                   </div>
-                  <p className="text-sm leading-relaxed text-muted-foreground">{trip.summary}</p>
+                  {trip.summary && <p className="text-sm leading-relaxed text-muted-foreground">{trip.summary}</p>}
                 </CardHeader>
                 <CardContent>
-                  <details className="group rounded-lg bg-cream-100 px-3 py-2">
+                  {trip.days?.length ? <details className="group rounded-lg bg-cream-100 px-3 py-2">
                     <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-sm font-semibold text-charcoal-800">
                       View day-by-day plan
                       <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" />
@@ -513,7 +515,7 @@ export function AITripPlanner() {
                         </div>
                       ))}
                     </div>
-                  </details>
+                  </details> : <p className="text-sm text-muted-foreground">Trip dates and destination saved.</p>}
                 </CardContent>
               </Card>
             ))}

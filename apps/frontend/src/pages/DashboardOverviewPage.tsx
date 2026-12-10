@@ -342,7 +342,11 @@ export function DashboardOverviewPage() {
             </Button>
           </CardHeader>
           <CardContent>
-            <form onSubmit={handleCreateTrip} className="grid gap-4 sm:grid-cols-2">
+            <form
+              onSubmit={handleCreateTrip}
+              aria-busy={isSaving}
+              className="grid gap-4 sm:grid-cols-2"
+            >
               {createError && (
                 <div className="sm:col-span-2" role="alert">
                   <p className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">

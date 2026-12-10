@@ -143,6 +143,24 @@ describe('DashboardOverviewPage', () => {
     expect(screen.getByLabelText('End date')).toHaveValue('');
   });
 
+  it('marks the trip form busy while saving', async () => {
+    apiGet.mockResolvedValueOnce(response(emptyOverview));
+    apiPost.mockReturnValueOnce(new Promise(() => {}));
+    const { unmount } = render(<DashboardOverviewPage />);
+    await screen.findByText('Your next adventure starts here');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Plan a trip' }));
+    fireEvent.change(screen.getByLabelText('Trip name'), { target: { value: 'Summer trip' } });
+    fireEvent.change(screen.getByLabelText('Destination'), { target: { value: 'Kyoto, Japan' } });
+    fireEvent.change(screen.getByLabelText('Start date'), { target: { value: '2099-04-10' } });
+    fireEvent.change(screen.getByLabelText('End date'), { target: { value: '2099-04-15' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save trip' }));
+
+    await screen.findByText('Saving trip...');
+    expect(screen.getByLabelText('Trip name').closest('form')).toHaveAttribute('aria-busy', 'true');
+    unmount();
+  });
+
   it('creates a trip and refreshes the overview with the saved record', async () => {
     apiGet
       .mockResolvedValueOnce(response(emptyOverview))

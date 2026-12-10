@@ -71,6 +71,17 @@ interface ListResponse extends ApiSuccessResponse<ListPayload> {
 }
 
 type SortField = 'name' | 'email' | 'role' | 'createdAt' | 'isActive';
+type SortPreset =
+  | 'name-asc'
+  | 'name-desc'
+  | 'email-asc'
+  | 'email-desc'
+  | 'role-asc'
+  | 'role-desc'
+  | 'newest'
+  | 'oldest'
+  | 'status-asc'
+  | 'status-desc';
 
 const roles: UserRole[] = [
   'user',
@@ -213,6 +224,34 @@ export function UserManagementPage() {
       setter(event.target.value);
       setPage(1);
     };
+
+  const sortPreset: SortPreset = (() => {
+    if (sortBy === 'createdAt') {
+      return sortOrder === 'asc' ? 'oldest' : 'newest';
+    }
+
+    return `${sortBy}-${sortOrder}` as SortPreset;
+  })();
+
+  const applySort = (value: SortPreset) => {
+    const sortOptions: Record<SortPreset, [SortField, 'asc' | 'desc']> = {
+      'name-asc': ['name', 'asc'],
+      'name-desc': ['name', 'desc'],
+      'email-asc': ['email', 'asc'],
+      'email-desc': ['email', 'desc'],
+      'role-asc': ['role', 'asc'],
+      'role-desc': ['role', 'desc'],
+      newest: ['createdAt', 'desc'],
+      oldest: ['createdAt', 'asc'],
+      'status-asc': ['isActive', 'asc'],
+      'status-desc': ['isActive', 'desc'],
+    };
+
+    const [field, direction] = sortOptions[value];
+    setSortBy(field);
+    setSortOrder(direction);
+    setPage(1);
+  };
 
   const sort = (field: SortField) => {
     if (sortBy === field) {
@@ -481,7 +520,7 @@ export function UserManagementPage() {
 
       <Card>
         <CardContent className="space-y-5 p-4 sm:p-5">
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(220px,1fr)_200px_180px_auto]">
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(220px,1fr)_160px_150px_200px_auto]">
             <div className="relative">
               <label htmlFor="user-search" className="sr-only">
                 Search by name or email
@@ -542,6 +581,29 @@ export function UserManagementPage() {
                 <option value="">All statuses</option>
                 <option value="active">Active</option>
                 <option value="inactive">Inactive</option>
+              </select>
+            </label>
+
+            <label className="grid gap-1 text-xs font-semibold text-muted-foreground">
+              Sort by
+              <select
+                aria-label="Sort users"
+                value={sortPreset}
+                onChange={(event) =>
+                  applySort(event.target.value as SortPreset)
+                }
+                className="h-10 rounded-lg border border-input bg-card px-3 text-sm font-normal text-foreground"
+              >
+                <option value="name-asc">Name (A–Z)</option>
+                <option value="name-desc">Name (Z–A)</option>
+                <option value="email-asc">Email (A–Z)</option>
+                <option value="email-desc">Email (Z–A)</option>
+                <option value="role-asc">Role (A–Z)</option>
+                <option value="role-desc">Role (Z–A)</option>
+                <option value="newest">Newest First</option>
+                <option value="oldest">Oldest First</option>
+                <option value="status-asc">Status (Inactive first)</option>
+                <option value="status-desc">Status (Active first)</option>
               </select>
             </label>
 

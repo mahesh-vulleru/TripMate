@@ -11,11 +11,25 @@ export function RegisterPage() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmation, setShowConfirmation] = useState(false);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const [validationError, setValidationError] = useState<string | null>(null);
   const [role, setRole] = useState<'user' | 'partner'>('user');
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     clearError();
+    setValidationError(null);
+    if (password !== confirmPassword) {
+      setValidationError('Passwords do not match.');
+      return;
+    }
+    if (!acceptedTerms) {
+      setValidationError('Please accept the terms to create your account.');
+      return;
+    }
     try {
       await register({ name, email, password, role });
       navigate(role === 'partner' ? '/partner' : '/dashboard');
@@ -33,9 +47,9 @@ export function RegisterPage() {
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
-            {error && (
+            {(validationError || error) && (
               <div className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
-                {error}
+                {validationError || error}
               </div>
             )}
             <div className="space-y-1.5">
@@ -70,14 +84,24 @@ export function RegisterPage() {
               </label>
               <Input
                 id="password"
-                type="password"
+                type={showPassword ? 'text' : 'password'}
                 required
                 minLength={8}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Minimum 8 characters"
               />
+              <button type="button" aria-label={showPassword ? 'Hide password' : 'Show password'} onClick={() => setShowPassword((visible) => !visible)} className="mt-1 text-xs font-medium text-muted-foreground underline">{showPassword ? 'Hide password' : 'Show password'}</button>
             </div>
+            <div className="space-y-1.5">
+              <label htmlFor="confirmPassword" className="text-sm font-medium">Confirm Password</label>
+              <Input id="confirmPassword" type={showConfirmation ? 'text' : 'password'} required minLength={8} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="Re-enter your password" />
+              <button type="button" aria-label={showConfirmation ? 'Hide confirmation' : 'Show confirmation'} onClick={() => setShowConfirmation((visible) => !visible)} className="mt-1 text-xs font-medium text-muted-foreground underline">{showConfirmation ? 'Hide confirmation' : 'Show confirmation'}</button>
+            </div>
+            <label className="flex items-start gap-2 text-sm text-muted-foreground">
+              <input type="checkbox" checked={acceptedTerms} onChange={(e) => setAcceptedTerms(e.target.checked)} className="mt-1 accent-primary" />
+              <span>I agree to the TripMate terms and privacy policy.</span>
+            </label>
             <div className="space-y-1.5">
               <label htmlFor="role" className="text-sm font-medium">
                 Account Type

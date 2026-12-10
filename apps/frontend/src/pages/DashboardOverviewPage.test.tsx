@@ -79,6 +79,44 @@ describe('DashboardOverviewPage', () => {
     expect(screen.getByText('AI Trip Planner')).toBeInTheDocument();
   });
 
+  it('shows upcoming trips in departure-date order', async () => {
+    apiGet.mockResolvedValueOnce(
+      response({
+        ...emptyOverview,
+        trips: [
+          { ...savedTrip, id: 'later-trip', title: 'Later trip', startDate: '2099-06-10' },
+          { ...savedTrip, id: 'sooner-trip', title: 'Sooner trip', startDate: '2099-05-10' },
+        ],
+        stats: { totalTrips: 2, upcomingTrips: 2, completedTrips: 0, destinations: 1 },
+        nextDeparture: '2099-05-10',
+      })
+    );
+
+    render(<DashboardOverviewPage />);
+    await screen.findByText('Sooner trip');
+
+    expect(
+      within(screen.getByRole('region', { name: 'Upcoming trips' }))
+        .getAllByRole('heading', { level: 3 })
+        .map((heading) => heading.textContent)
+    ).toEqual(['Sooner trip', 'Later trip']);
+  });
+
+  it('uses the singular day label for a one-day trip', async () => {
+    apiGet.mockResolvedValueOnce(
+      response({
+        ...emptyOverview,
+        trips: [{ ...savedTrip, startDate: '2099-04-10', endDate: '2099-04-10' }],
+        stats: { totalTrips: 1, upcomingTrips: 1, completedTrips: 0, destinations: 1 },
+        nextDeparture: '2099-04-10',
+      })
+    );
+
+    render(<DashboardOverviewPage />);
+
+    expect(await screen.findByText('1 day')).toBeInTheDocument();
+  });
+
   it('clears an unsaved trip draft when the form is closed', async () => {
     apiGet.mockResolvedValueOnce(response(emptyOverview));
     render(<DashboardOverviewPage />);

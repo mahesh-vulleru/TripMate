@@ -13,6 +13,7 @@ vi.mock('@/lib/api', async (importOriginal) => ({
 const overview = {
   trips: [
     { id: 'future-1', title: 'Kyoto getaway', destination: 'Kyoto, Japan', startDate: '2099-04-10', endDate: '2099-04-15', status: 'upcoming' as const },
+    { id: 'future-2', title: 'Singapore city break', destination: 'Singapore', startDate: '2099-06-01', endDate: '2099-06-04', status: 'upcoming' as const },
     { id: 'past-1', title: 'Rome weekend', destination: 'Rome, Italy', startDate: '2020-05-01', endDate: '2020-05-03', status: 'completed' as const },
   ],
   readOnly: false,
@@ -45,6 +46,24 @@ describe('TravelerTripsPage', () => {
     renderPage('completed');
     expect(await screen.findByText('Rome weekend')).toBeInTheDocument();
     expect(screen.queryByText('Kyoto getaway')).not.toBeInTheDocument();
+  });
+
+  it('searches trips and sorts them by departure date', async () => {
+    renderPage('upcoming');
+    await screen.findByText('Kyoto getaway');
+    const search = screen.getByRole('textbox', { name: 'Search upcoming trips by trip or destination' });
+    fireEvent.change(search, { target: { value: 'Singapore' } });
+    expect(screen.getByText('Singapore city break')).toBeInTheDocument();
+    expect(screen.queryByText('Kyoto getaway')).not.toBeInTheDocument();
+    fireEvent.change(search, { target: { value: 'Atlantis' } });
+    expect(screen.getByText('No trips match your search')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+
+    const sort = screen.getByRole('combobox', { name: 'Sort upcoming trips' });
+    fireEvent.change(sort, { target: { value: 'date-desc' } });
+    const tripTitles = screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent);
+    expect(tripTitles.slice(0, 2)).toEqual(['Singapore city break', 'Kyoto getaway']);
+    expect(screen.getByText(/Showing 2 of 2 trips/)).toBeInTheDocument();
   });
 
   it('shows an empty state when there are no past trips', async () => {

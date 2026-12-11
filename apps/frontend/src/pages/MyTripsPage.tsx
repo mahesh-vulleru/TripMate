@@ -448,9 +448,13 @@ export function MyTripsPage() {
                   type="date"
                   required
                   min={form.startDate || undefined}
+                  aria-describedby="trip-end-date-hint"
                   value={form.endDate}
                   onChange={(event) => setForm({ ...form, endDate: event.target.value })}
                 />
+                <p id="trip-end-date-hint" className="text-xs text-muted-foreground">
+                  Choose the same day or a later date.
+                </p>
               </div>
               <div className="flex flex-col-reverse gap-2 pt-1 sm:col-span-2 sm:flex-row sm:justify-end">
                 <Button

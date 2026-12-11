@@ -1,4 +1,4 @@
-import { RotateCcw, Search } from 'lucide-react';
+import { RotateCcw, Search, X } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import type {
@@ -43,8 +43,18 @@ export function DestinationFilters({
             value={values.search}
             onChange={(event) => onChange('search', event.target.value)}
             placeholder="Search name, country, location"
-            className="pl-9"
+            className="pl-9 pr-10"
           />
+          {values.search && (
+            <button
+              type="button"
+              aria-label="Clear destination search"
+              onClick={() => onChange('search', '')}
+              className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <X aria-hidden="true" className="h-4 w-4" />
+            </button>
+          )}
         </label>
 
         <label>

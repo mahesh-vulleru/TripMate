@@ -11,7 +11,7 @@ export function CategoriesSection({
   onSelectCategory,
 }: CategoriesSectionProps) {
   return (
-    <section aria-label="Travel categories" className="space-y-4">
+    <section id="travel-categories" aria-label="Travel categories" className="scroll-mt-24 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-xl font-bold text-charcoal-900">Browse by Travel Style</h2>

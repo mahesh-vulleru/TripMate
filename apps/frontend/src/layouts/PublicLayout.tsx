@@ -1,10 +1,18 @@
 import { Compass, Sparkles } from 'lucide-react';
 import { Link, Outlet } from 'react-router-dom';
+import { BackToTopButton } from '@/components/ui/BackToTopButton';
 import { Button } from '@/components/ui/Button';
 import { getDashboardPathForRole, useAuthStore } from '@/store/authStore';
 
 export function PublicLayout() {
   const { user, logout } = useAuthStore();
+  const navigation = [
+    { label: 'Explore destinations', to: '/explore' },
+    { label: 'Popular destinations', to: '/#popular-destinations', anchor: true },
+    { label: 'Travel packages', to: '/packages' },
+    { label: 'Categories', to: '/#travel-categories', anchor: true },
+    { label: 'About TripMate', to: '/#about-tripmate', anchor: true },
+  ];
 
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground">
@@ -17,14 +25,27 @@ export function PublicLayout() {
             <span>TripMate</span>
           </Link>
 
-          <nav className="flex items-center gap-3">
-            <Link to="/explore" className="hidden text-sm font-semibold text-charcoal-900 sm:inline">
-              Explore
-            </Link>
-            <a href="/#demo-center">
+          <nav aria-label="Public navigation" className="hidden items-center gap-4 lg:flex">
+            {navigation.map((item) => item.anchor ? (
+              <a key={item.label} href={item.to} className="text-sm font-medium text-charcoal-900 hover:underline">{item.label}</a>
+            ) : (
+              <Link key={item.label} to={item.to} className="text-sm font-medium text-charcoal-900 hover:underline">{item.label}</Link>
+            ))}
+          </nav>
+          <div className="flex items-center gap-2">
+            <details className="relative lg:hidden">
+              <summary className="cursor-pointer list-none rounded-lg border border-border px-3 py-2 text-sm font-semibold text-charcoal-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Menu</summary>
+              <nav aria-label="Mobile public navigation" className="absolute right-0 top-12 z-40 grid min-w-56 gap-1 rounded-xl border border-border bg-card p-2 shadow-lg">
+                {navigation.map((item) => item.anchor ? (
+                  <a key={item.label} href={item.to} className="rounded-lg px-3 py-2 text-sm text-charcoal-900 hover:bg-secondary">{item.label}</a>
+                ) : (
+                  <Link key={item.label} to={item.to} className="rounded-lg px-3 py-2 text-sm text-charcoal-900 hover:bg-secondary">{item.label}</Link>
+                ))}
+              </nav>
+            </details>
+            <a href="/#demo-center" className="hidden sm:inline-flex">
               <Button variant="secondary" size="sm" className="border border-gold-400/60">
-                <Sparkles className="h-3.5 w-3.5 text-gold-600" />
-                Explore Demo
+                <Sparkles className="h-3.5 w-3.5 text-gold-600" />Explore Demo
               </Button>
             </a>
             {user ? (
@@ -50,13 +71,15 @@ export function PublicLayout() {
                 </Link>
               </>
             )}
-          </nav>
+          </div>
         </div>
       </header>
 
       <main className="flex-1">
         <Outlet />
       </main>
+
+      <BackToTopButton />
 
       <footer className="border-t border-border bg-cream-100 py-6 text-center text-xs text-muted-foreground">
         © {new Date().getFullYear()} TripMate. Built for seamless travel planning.

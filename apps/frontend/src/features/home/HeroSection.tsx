@@ -9,12 +9,14 @@ interface HeroSectionProps {
   searchQuery: string;
   onSearchChange: (value: string) => void;
   onSearchSubmit: () => void;
+  planHref: string;
 }
 
 export function HeroSection({
   searchQuery,
   onSearchChange,
   onSearchSubmit,
+  planHref,
 }: HeroSectionProps) {
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -60,19 +62,10 @@ export function HeroSection({
         </form>
 
         <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-          <a href="#demo-center">
-            <Button size="lg">
-              <Sparkles className="h-4 w-4" />
-              Explore Demo
-            </Button>
-          </a>
-          <Link to="/register">
-            <Button
-              variant="outline"
-              size="lg"
-              className="border-cream-200/40 bg-charcoal-800/70 text-cream-50 hover:bg-charcoal-800"
-            >
-              Create Account
+          <Link to="/explore"><Button size="lg">Explore destinations</Button></Link>
+          <Link to={planHref}>
+            <Button variant="outline" size="lg" className="border-cream-200/40 bg-charcoal-800/70 text-cream-50 hover:bg-charcoal-800">
+              <Sparkles className="h-4 w-4" />Plan your trip
             </Button>
           </Link>
         </div>

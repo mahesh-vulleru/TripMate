@@ -46,4 +46,26 @@ describe('PublicLayout', () => {
     expect(await screen.findByRole('heading', { name: 'Packages' })).toBeInTheDocument();
     expect(menu).not.toHaveAttribute('open');
   });
+
+  it('closes the mobile menu on Escape and returns focus to the trigger', () => {
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <Routes>
+          <Route element={<PublicLayout />}>
+            <Route path="/" element={<h1>TripMate home</h1>} />
+          </Route>
+        </Routes>
+      </MemoryRouter>
+    );
+
+    const menuToggle = screen.getByText('Menu');
+    const menu = menuToggle.closest('details');
+    fireEvent.click(menuToggle);
+    expect(menu).toHaveAttribute('open');
+
+    fireEvent.keyDown(menuToggle, { key: 'Escape' });
+
+    expect(menu).not.toHaveAttribute('open');
+    expect(menuToggle).toHaveFocus();
+  });
 });

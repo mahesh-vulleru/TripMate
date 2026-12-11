@@ -1,5 +1,5 @@
 import { Compass, Sparkles } from 'lucide-react';
-import { useRef } from 'react';
+import { useRef, type KeyboardEvent } from 'react';
 import { Link, Outlet } from 'react-router-dom';
 import { BackToTopButton } from '@/components/ui/BackToTopButton';
 import { Button } from '@/components/ui/Button';
@@ -10,6 +10,12 @@ export function PublicLayout() {
   const mobileMenuRef = useRef<HTMLDetailsElement>(null);
   const closeMobileMenu = () => {
     if (mobileMenuRef.current) mobileMenuRef.current.open = false;
+  };
+  const handleMobileMenuKeyDown = (event: KeyboardEvent<HTMLDetailsElement>) => {
+    if (event.key !== 'Escape') return;
+    event.preventDefault();
+    closeMobileMenu();
+    mobileMenuRef.current?.querySelector('summary')?.focus();
   };
   const navigation = [
     { label: 'Explore destinations', to: '/explore' },
@@ -44,7 +50,11 @@ export function PublicLayout() {
             ))}
           </nav>
           <div className="flex items-center gap-2">
-            <details ref={mobileMenuRef} className="relative lg:hidden">
+            <details
+              ref={mobileMenuRef}
+              onKeyDown={handleMobileMenuKeyDown}
+              className="relative lg:hidden"
+            >
               <summary className="cursor-pointer list-none rounded-lg border border-border px-3 py-2 text-sm font-semibold text-charcoal-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Menu</summary>
               <nav aria-label="Mobile public navigation" className="absolute right-0 top-12 z-40 grid min-w-56 gap-1 rounded-xl border border-border bg-card p-2 shadow-lg">
                 {navigation.map((item) => item.anchor ? (

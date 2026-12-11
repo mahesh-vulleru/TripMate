@@ -59,7 +59,7 @@ export function UserLayout() {
   const navigation: TravelerNavigationItem[] = [
     {
       label: 'Overview',
-      to: '/dashboard',
+      to: '/dashboard#dashboard-overview',
       icon: LayoutDashboard,
       end: true,
     },

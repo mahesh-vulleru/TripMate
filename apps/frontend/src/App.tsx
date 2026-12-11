@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
 import { AdminLayout } from '@/layouts/AdminLayout';
+import { ContentManagerLayout } from '@/layouts/ContentManagerLayout';
 import { PartnerLayout } from '@/layouts/PartnerLayout';
 import { PublicLayout } from '@/layouts/PublicLayout';
 import { UserLayout } from '@/layouts/UserLayout';
@@ -159,7 +160,7 @@ export function App() {
             <ProtectedRoute allowedRoles={['content_manager', 'admin']} />
           }
         >
-          <Route element={<PartnerLayout />}>
+          <Route element={<ContentManagerLayout />}>
             <Route
               path="/content"
               element={

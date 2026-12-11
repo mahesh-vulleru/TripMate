@@ -232,6 +232,7 @@ export function DestinationDetailPage() {
                 <Button
                   className="w-full"
                   variant={isSaved ? 'secondary' : 'default'}
+                  aria-pressed={isSaved}
                   disabled={isSaving}
                   onClick={() => void toggleSaved()}
                 >

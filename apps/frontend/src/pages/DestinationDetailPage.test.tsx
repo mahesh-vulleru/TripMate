@@ -1,7 +1,11 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fetchDestination, fetchWishlist } from '@/features/explore/destinationApi';
+import {
+  fetchDestination,
+  fetchWishlist,
+  saveDestination,
+} from '@/features/explore/destinationApi';
 import type { Destination } from '@/features/explore/types';
 import { useAuthStore } from '@/store/authStore';
 import { DestinationDetailPage } from './DestinationDetailPage';
@@ -23,6 +27,7 @@ describe('DestinationDetailPage recent history', () => {
     localStorage.clear();
     vi.mocked(fetchDestination).mockReset().mockResolvedValue(destination);
     vi.mocked(fetchWishlist).mockReset().mockResolvedValue([]);
+    vi.mocked(saveDestination).mockReset().mockResolvedValue(['kyoto-id']);
     useAuthStore.setState({ user: null, token: null, isInitialized: true });
   });
 
@@ -49,5 +54,34 @@ describe('DestinationDetailPage recent history', () => {
       maximumFractionDigits: 0,
     }).format(1250);
     expect(screen.getByText(formattedPrice)).toBeInTheDocument();
+  });
+
+  it('exposes whether the destination is saved', async () => {
+    useAuthStore.setState({
+      user: {
+        id: 'user-1',
+        name: 'Taylor Traveler',
+        email: 'taylor@example.com',
+        role: 'user',
+        avatarUrl: null,
+        isActive: true,
+        createdAt: '2026-01-01T00:00:00.000Z',
+      },
+      token: 'test-token',
+    });
+
+    render(<MemoryRouter initialEntries={['/explore/kyoto']}><Routes><Route path="/explore/:slug" element={<DestinationDetailPage />} /></Routes></MemoryRouter>);
+
+    const saveButton = await screen.findByRole('button', {
+      name: 'Save destination',
+    });
+    expect(saveButton).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(saveButton);
+
+    const savedButton = await screen.findByRole('button', {
+      name: 'Saved to wishlist',
+    });
+    expect(savedButton).toHaveAttribute('aria-pressed', 'true');
+    expect(saveDestination).toHaveBeenCalledWith('kyoto-id');
   });
 });

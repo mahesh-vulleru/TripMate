@@ -3,8 +3,8 @@ import { AppError } from '../../utils/AppError.js';
 import { sendSuccess } from '../../utils/apiResponse.js';
 import {
   CONTENT_MANAGER_OVERVIEW,
-  DEMO_DESTINATION_GUIDES,
   DEMO_BLOG_ARTICLES,
+  DEMO_DESTINATION_GUIDES,
   DEMO_MEDIA_ASSETS,
   DEMO_HOMEPAGE_PROMO_BANNERS,
 } from '../demo/demo.data.js';
@@ -102,5 +102,110 @@ export async function getContentOverview(req: Request, res: Response): Promise<R
       readOnly: isDemo,
     },
     'Content overview retrieved'
+  );
+}
+
+interface ArticlesQueryParams {
+  status?: 'draft' | 'in_review' | 'published' | 'archived' | 'all';
+  search?: string;
+  tag?: string;
+  page?: string;
+  limit?: string;
+}
+
+interface PaginatedArticlesResponse {
+  items: typeof DEMO_BLOG_ARTICLES;
+  pagination: {
+    page: number;
+    limit: number;
+    totalItems: number;
+    totalPages: number;
+  };
+}
+
+function filterArticles(articles: typeof DEMO_BLOG_ARTICLES, query: ArticlesQueryParams): typeof DEMO_BLOG_ARTICLES {
+  let filtered = [...articles];
+
+  if (query.status && query.status !== 'all') {
+    filtered = filtered.filter((article) => article.status === query.status);
+  }
+
+  if (query.search) {
+    const searchLower = query.search.toLowerCase();
+    filtered = filtered.filter(
+      (article) =>
+        article.title.toLowerCase().includes(searchLower) ||
+        article.summary.toLowerCase().includes(searchLower) ||
+        article.author.toLowerCase().includes(searchLower)
+    );
+  }
+
+  if (query.tag) {
+    const tagLower = query.tag.toLowerCase();
+    filtered = filtered.filter((article) =>
+      article.tags.some((tag) => tag.toLowerCase() === tagLower)
+    );
+  }
+
+  return filtered;
+}
+
+function paginateArticles(
+  articles: typeof DEMO_BLOG_ARTICLES,
+  page: number,
+  limit: number
+): { items: typeof DEMO_BLOG_ARTICLES; totalItems: number; totalPages: number } {
+  const totalItems = articles.length;
+  const totalPages = Math.max(1, Math.ceil(totalItems / limit));
+  const safePage = Math.min(Math.max(1, page), totalPages);
+  const start = (safePage - 1) * limit;
+  const items = articles.slice(start, start + limit);
+
+  return { items, totalItems, totalPages };
+}
+
+export async function getContentArticles(req: Request, res: Response): Promise<Response> {
+  if (!req.user || req.user.role !== 'content_manager') {
+    throw new AppError('Insufficient permissions for this resource', 403, 'FORBIDDEN');
+  }
+
+  const isDemo = Boolean(req.user.isDemo);
+
+  const { status = 'all', search = '', tag = '', page = '1', limit = '10' } = req.query as ArticlesQueryParams;
+
+  const pageNum = Math.max(1, parseInt(page, 10) || 1);
+  const limitNum = Math.min(50, Math.max(1, parseInt(limit, 10) || 10));
+
+  let articles: typeof DEMO_BLOG_ARTICLES;
+  let totalItems: number;
+  let totalPages: number;
+  let items: typeof DEMO_BLOG_ARTICLES;
+
+  if (isDemo) {
+    const filtered = filterArticles(DEMO_BLOG_ARTICLES, { status, search, tag });
+    const paginated = paginateArticles(filtered, pageNum, limitNum);
+    items = paginated.items;
+    totalItems = paginated.totalItems;
+    totalPages = paginated.totalPages;
+  } else {
+    articles = [];
+    totalItems = 0;
+    totalPages = 0;
+    items = [];
+  }
+
+  return sendSuccess(
+    res,
+    {
+      items,
+      pagination: {
+        page: pageNum,
+        limit: limitNum,
+        totalItems,
+        totalPages,
+      },
+      readOnly: isDemo,
+    },
+    'Content articles retrieved'
   );
 }

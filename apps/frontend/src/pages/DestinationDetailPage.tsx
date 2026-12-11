@@ -199,7 +199,10 @@ export function DestinationDetailPage() {
                       {startingPrice}
                     </p>
                   </div>
-                  <span className="flex items-center gap-1 font-bold">
+                  <span
+                    aria-label={`${destination.rating.toFixed(1)} out of 5 stars`}
+                    className="flex items-center gap-1 font-bold"
+                  >
                     <Star className="h-5 w-5 fill-gold-500 text-gold-500" />
                     {destination.rating.toFixed(1)}
                   </span>

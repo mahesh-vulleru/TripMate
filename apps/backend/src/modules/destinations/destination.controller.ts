@@ -35,12 +35,14 @@ export async function listDestinations(req: Request, res: Response): Promise<Res
     ];
   }
   if (query.country) filter.country = query.country;
+  if (query.location) filter.location = query.location;
+  if (query.featured !== undefined) filter.featured = query.featured === 'true';
   if (query.category) filter.category = query.category;
   if (query.budget) filter.budget = query.budget;
   if (query.type) filter.type = query.type;
 
   const skip = (query.page - 1) * query.limit;
-  const [items, total, countries] = await Promise.all([
+  const [items, total, countries, locations] = await Promise.all([
     Destination.find(filter)
       .sort(SORT_FIELDS[query.sort])
       .skip(skip)
@@ -48,6 +50,7 @@ export async function listDestinations(req: Request, res: Response): Promise<Res
       .lean(),
     Destination.countDocuments(filter),
     Destination.distinct('country'),
+    Destination.distinct('location'),
   ]);
 
   const totalPages = Math.ceil(total / query.limit);
@@ -57,6 +60,7 @@ export async function listDestinations(req: Request, res: Response): Promise<Res
       items: items.map(serializeDestination),
       filters: {
         countries: (countries as string[]).sort((a, b) => a.localeCompare(b)),
+        locations: (locations as string[]).sort((a, b) => a.localeCompare(b)),
       },
     },
     'Destinations retrieved',

@@ -11,6 +11,8 @@ import type {
 export interface DestinationFilterValues {
   search: string;
   country: string;
+  location: string;
+  featured: 'true' | 'false' | '';
   category: DestinationCategory | '';
   budget: DestinationBudget | '';
   type: DestinationType | '';
@@ -20,6 +22,7 @@ export interface DestinationFilterValues {
 interface DestinationFiltersProps {
   values: DestinationFilterValues;
   countries: string[];
+  locations?: string[];
   onChange: (key: keyof DestinationFilterValues, value: string) => void;
   onReset: () => void;
 }
@@ -30,19 +33,20 @@ const selectClassName =
 export function DestinationFilters({
   values,
   countries,
+  locations = [],
   onChange,
   onReset,
 }: DestinationFiltersProps) {
   return (
     <div className="rounded-xl border border-border bg-card p-4 shadow-sm">
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1.4fr_repeat(4,minmax(0,1fr))_auto]">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <label className="relative block">
           <span className="sr-only">Search destinations</span>
           <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
           <Input
             value={values.search}
             onChange={(event) => onChange('search', event.target.value)}
-            placeholder="Search name, country, location"
+            placeholder="Search destination name"
             className="pl-9 pr-10"
           />
           {values.search && (
@@ -55,6 +59,23 @@ export function DestinationFilters({
               <X aria-hidden="true" className="h-4 w-4" />
             </button>
           )}
+        </label>
+
+        <label>
+          <span className="sr-only">City</span>
+          <select aria-label="City" value={values.location} onChange={(event) => onChange('location', event.target.value)} className={selectClassName}>
+            <option value="">All cities</option>
+            {locations.map((location) => <option key={location} value={location}>{location}</option>)}
+          </select>
+        </label>
+
+        <label>
+          <span className="sr-only">Featured status</span>
+          <select aria-label="Featured status" value={values.featured} onChange={(event) => onChange('featured', event.target.value)} className={selectClassName}>
+            <option value="">All statuses</option>
+            <option value="true">Featured</option>
+            <option value="false">Not featured</option>
+          </select>
         </label>
 
         <label>

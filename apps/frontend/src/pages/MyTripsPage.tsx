@@ -581,10 +581,18 @@ export function MyTripsPage() {
                     : 'Add your destination and dates to keep your plans organized.'}
                 </p>
                 {!readOnly && (
-                  <Button className="mt-5" onClick={() => setIsFormOpen(true)}>
-                    <Plus className="h-4 w-4" />
-                    Add your first trip
-                  </Button>
+                  <>
+                    <Button className="mt-5" onClick={() => setIsFormOpen(true)}>
+                      <Plus className="h-4 w-4" />
+                      Add your first trip
+                    </Button>
+                    <Link
+                      to="/explore"
+                      className="mt-3 text-sm font-semibold text-charcoal-900 underline"
+                    >
+                      Explore destinations
+                    </Link>
+                  </>
                 )}
               </CardContent>
             </Card>

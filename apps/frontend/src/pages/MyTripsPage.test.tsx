@@ -76,6 +76,12 @@ describe('MyTripsPage', () => {
     renderPage();
 
     expect(await screen.findByText('Spring in Kyoto')).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        (_content, element) =>
+          element?.tagName === 'P' && element.textContent?.includes('6 days') === true
+      )
+    ).toHaveTextContent('6 days');
     expect(screen.getByText('Lisbon city break')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Completed (1)' }));

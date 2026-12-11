@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
-import { Activity, ArrowUpRight, CalendarDays, CheckCircle2, CircleDollarSign, Compass, MapPin, Users, WalletCards } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Activity, ArrowUpRight, CalendarDays, CheckCircle2, CircleDollarSign, Compass, MapPin, RefreshCw, Users, WalletCards } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Badge } from '@/components/ui/Badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
+import { Button } from '@/components/ui/Button';
 import { apiClient, getApiErrorMessage, type ApiSuccessResponse } from '@/lib/api';
 
 interface Overview {
@@ -42,15 +43,25 @@ export function AdminOverviewPage() {
   const [data, setData] = useState<Overview | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const requestInFlight = useRef(false);
 
-  useEffect(() => {
-    let active = true;
-    apiClient.get<ApiSuccessResponse<Overview>>('/admin/overview')
-      .then((response) => { if (active) setData(response.data.data); })
-      .catch((cause: unknown) => { if (active) setError(getApiErrorMessage(cause, 'Could not load the overview.')); })
-      .finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
+  const loadOverview = useCallback(async () => {
+    if (requestInFlight.current) return;
+    requestInFlight.current = true;
+    setLoading(true);
+    setError(null);
+    try {
+      const response = await apiClient.get<ApiSuccessResponse<Overview>>('/admin/overview');
+      setData(response.data.data);
+    } catch (cause: unknown) {
+      setError(getApiErrorMessage(cause, 'Could not load the overview.'));
+    } finally {
+      requestInFlight.current = false;
+      setLoading(false);
+    }
   }, []);
+
+  useEffect(() => { void loadOverview(); }, [loadOverview]);
 
   const usersRecent = data?.users.recent ?? [];
   const valueFor = (key: typeof metrics[number]['key']) => key === 'users' ? data?.users.total : data?.[key];
@@ -63,7 +74,18 @@ export function AdminOverviewPage() {
           <h1 className="text-3xl font-bold tracking-tight text-charcoal-900 sm:text-4xl">Admin overview</h1>
           <p className="mt-2 text-sm text-muted-foreground">A clear view of your TripMate community and operations.</p>
         </div>
-        <Badge>Live data</Badge>
+        <div className="flex items-center gap-3">
+          <Badge>Live data</Badge>
+          <Button
+            variant="outline"
+            onClick={() => void loadOverview()}
+            disabled={loading}
+            aria-label="Refresh admin overview"
+          >
+            <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
+            {loading ? 'Refreshing…' : 'Refresh'}
+          </Button>
+        </div>
       </div>
 
       {error && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{error}</div>}

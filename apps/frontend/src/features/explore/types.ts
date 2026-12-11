@@ -30,7 +30,8 @@ export interface Destination {
   highlights: string[];
   bestTimeToVisit: string;
   idealDuration: string;
-  featured: boolean;
+  featured?: boolean | null;
+  createdAt?: string | null;
 }
 
 export interface DestinationFilters {

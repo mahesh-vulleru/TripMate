@@ -103,6 +103,28 @@ describe('ExplorePage', () => {
     });
   });
 
+  it('clears the destination search query', async () => {
+    render(
+      <MemoryRouter>
+        <ExplorePage />
+      </MemoryRouter>
+    );
+
+    await screen.findByText('Kyoto');
+    const search = screen.getByPlaceholderText(/Search name/i);
+    fireEvent.change(search, { target: { value: 'Kyoto' } });
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Clear destination search' }));
+
+    expect(search).toHaveValue('');
+    await waitFor(() => {
+      expect(fetchDestinations).toHaveBeenLastCalledWith(
+        expect.objectContaining({ search: undefined, page: 1 }),
+        expect.any(AbortSignal)
+      );
+    });
+  });
+
   it('shows an actionable API error state', async () => {
     vi.mocked(fetchDestinations).mockRejectedValue(new Error('API unavailable'));
 

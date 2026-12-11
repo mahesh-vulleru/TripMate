@@ -30,6 +30,7 @@ describe('DestinationDetailPage recent history', () => {
     render(<MemoryRouter initialEntries={['/explore/kyoto']}><Routes><Route path="/explore/:slug" element={<DestinationDetailPage />} /></Routes></MemoryRouter>);
     expect(await screen.findByRole('heading', { name: 'Kyoto' })).toBeInTheDocument();
     expect(JSON.parse(localStorage.getItem('tripmate_recent_destinations') ?? '[]')).toEqual(['kyoto']);
+    expect(screen.getByLabelText('4.9 out of 5 stars')).toBeInTheDocument();
   });
 
   it('formats the starting price using the destination currency', async () => {

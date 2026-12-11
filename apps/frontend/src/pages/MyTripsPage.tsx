@@ -89,6 +89,7 @@ function TripCard({
   onConfirmDelete: () => void;
 }) {
   const isUpcoming = trip.status === 'upcoming';
+  const duration = getDuration(trip.startDate, trip.endDate);
 
   return (
     <Card className="flex h-full flex-col overflow-hidden">
@@ -107,9 +108,12 @@ function TripCard({
           </Badge>
         </div>
 
-        <p className="mt-5 flex items-center gap-2 text-sm font-medium text-charcoal-800">
+        <p className="mt-5 flex flex-wrap items-center gap-2 text-sm font-medium text-charcoal-800">
           <CalendarDays className="h-4 w-4 text-gold-600" />
           {formatDateRange(trip.startDate, trip.endDate)}
+          <span className="text-muted-foreground">
+            · {duration} {duration === 1 ? 'day' : 'days'}
+          </span>
         </p>
 
         <details className="group mt-4 rounded-lg bg-cream-100 px-3 py-2">
@@ -124,8 +128,7 @@ function TripCard({
             <div className="flex justify-between gap-3">
               <dt className="text-muted-foreground">Duration</dt>
               <dd className="font-medium text-charcoal-800">
-                {getDuration(trip.startDate, trip.endDate)}{' '}
-                {getDuration(trip.startDate, trip.endDate) === 1 ? 'day' : 'days'}
+                {duration} {duration === 1 ? 'day' : 'days'}
               </dd>
             </div>
             {trip.createdAt && (

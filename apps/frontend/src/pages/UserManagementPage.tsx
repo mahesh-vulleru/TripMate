@@ -646,6 +646,27 @@ export function UserManagementPage() {
             </Button>
           </div>
 
+          <div className="flex items-center justify-between rounded-lg bg-cream-100 px-4 py-3">
+            <span className="text-sm font-medium text-muted-foreground">
+              Total users
+            </span>
+            <span
+              className="text-lg font-bold text-charcoal-900"
+              aria-live="polite"
+            >
+              {loading ? (
+                <span
+                  className="inline-block h-5 w-10 animate-pulse rounded bg-cream-200"
+                  aria-label="Loading total users"
+                />
+              ) : loadError ? (
+                '—'
+              ) : (
+                (pagination?.total ?? 0).toLocaleString()
+              )}
+            </span>
+          </div>
+
           {loadError ? (
             <div
               role="alert"

@@ -21,6 +21,7 @@ describe('SavedDestinationsPage', () => {
   it('loads persisted saved destinations and allows removing one', async () => {
     render(<MemoryRouter><SavedDestinationsPage /></MemoryRouter>);
     expect(await screen.findByRole('heading', { name: 'Kyoto' })).toBeInTheDocument();
+    expect(screen.getByText('1 destination saved')).toBeInTheDocument();
     expect(fetchWishlist).toHaveBeenCalledWith(expect.any(AbortSignal));
     fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
     await waitFor(() => expect(removeSavedDestination).toHaveBeenCalledWith('dest-1'));

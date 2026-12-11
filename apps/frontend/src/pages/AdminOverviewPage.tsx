@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Activity, ArrowUpRight, CalendarDays, CheckCircle2, CircleDollarSign, Compass, MapPin, RefreshCw, UserRoundCheck, UserRoundX, Users, WalletCards } from 'lucide-react';
+import { Activity, ArrowUpRight, CalendarDays, CheckCircle2, CircleDollarSign, Compass, MapPin, RefreshCw, TrendingUp, UserRoundCheck, UserRoundX, Users, WalletCards } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Badge } from '@/components/ui/Badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
@@ -22,6 +22,7 @@ const metrics = [
   { label: 'Total users', key: 'users', icon: Users, style: 'bg-amber-100 text-amber-800' },
   { label: 'Active users', key: 'activeUsers', icon: UserRoundCheck, style: 'bg-emerald-100 text-emerald-800' },
   { label: 'Inactive users', key: 'inactiveUsers', icon: UserRoundX, style: 'bg-rose-100 text-rose-800' },
+  { label: 'User growth', key: 'userGrowth', icon: TrendingUp, style: 'bg-cream-200 text-charcoal-700' },
   { label: 'Total bookings', key: 'bookings', icon: CalendarDays, style: 'bg-blue-100 text-blue-800' },
   { label: 'Revenue', key: 'revenue', icon: CircleDollarSign, style: 'bg-emerald-100 text-emerald-800' },
   { label: 'Active trips', key: 'activeTrips', icon: Compass, style: 'bg-violet-100 text-violet-800' },
@@ -74,7 +75,9 @@ export function AdminOverviewPage() {
         ? data?.users.total != null && data.users.active != null
           ? Math.max(data.users.total - data.users.active, 0)
           : 0
-      : data?.[key];
+        : key === 'userGrowth'
+          ? null
+          : data?.[key];
 
   return (
     <div className="mx-auto max-w-7xl space-y-7">
@@ -104,7 +107,7 @@ export function AdminOverviewPage() {
         {metrics.map(({ label, key, icon: Icon, style }) => {
           const value = valueFor(key);
           return <Card key={key} className="overflow-hidden"><CardContent className="flex items-center justify-between p-5">
-            <div><p className="text-sm font-medium text-muted-foreground">{label}</p><p className="mt-2 text-3xl font-bold">{loading ? <span className="inline-block h-8 w-16 animate-pulse rounded bg-cream-200" /> : value == null ? '—' : key === 'revenue' ? `$${value.toLocaleString()}` : value.toLocaleString()}</p>{value == null && !loading && <p className="mt-1 text-xs text-muted-foreground">No connected data source</p>}</div>
+            <div><p className="text-sm font-medium text-muted-foreground">{label}</p><p className="mt-2 text-3xl font-bold">{loading ? <span className="inline-block h-8 w-16 animate-pulse rounded bg-cream-200" /> : value == null ? '—' : key === 'revenue' ? `$${value.toLocaleString()}` : value.toLocaleString()}</p>{value == null && !loading && <p className="mt-1 text-xs text-muted-foreground">{key === 'userGrowth' ? 'Historical registration comparison unavailable' : 'No connected data source'}</p>}</div>
             <span className={`rounded-xl p-3 ${style}`}><Icon className="h-5 w-5" /></span>
           </CardContent></Card>;
         })}

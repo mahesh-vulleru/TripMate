@@ -1,0 +1,197 @@
+import {
+  Briefcase,
+  Building2,
+  Car,
+  Compass,
+  FileText,
+  Globe,
+  Headphones,
+  ShieldCheck,
+  Sparkles,
+} from 'lucide-react';
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Badge } from '@/components/ui/Badge';
+import { Button } from '@/components/ui/Button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
+import { type DemoRole, getDashboardPathForRole, useAuthStore } from '@/store/authStore';
+
+interface DemoCardItem {
+  id: string;
+  name: string;
+  description: string;
+  icon: typeof Compass;
+  role?: DemoRole;
+  isPublic?: boolean;
+}
+
+const DEMO_DASHBOARDS: DemoCardItem[] = [
+  {
+    id: 'public',
+    name: 'Public Website',
+    description: 'Browse the public TripMate experience without authentication.',
+    icon: Globe,
+    isPublic: true,
+  },
+  {
+    id: 'user',
+    name: 'User Dashboard',
+    description: 'Explore trips, itineraries, bookings, and travel expenses.',
+    icon: Compass,
+    role: 'user',
+  },
+  {
+    id: 'admin',
+    name: 'Admin Dashboard',
+    description: 'Inspect platform users, destinations, bookings, and revenue.',
+    icon: ShieldCheck,
+    role: 'admin',
+  },
+  {
+    id: 'hotel_partner',
+    name: 'Hotel Partner Dashboard',
+    description: 'Manage properties, rooms, reservations, and revenue summaries.',
+    icon: Building2,
+    role: 'hotel_partner',
+  },
+  {
+    id: 'transport_partner',
+    name: 'Transport Partner Dashboard',
+    description: 'View fleet vehicles, drivers, schedules, and transfer bookings.',
+    icon: Car,
+    role: 'transport_partner',
+  },
+  {
+    id: 'travel_agent',
+    name: 'Travel Agent Dashboard',
+    description: 'Organize customers, travel packages, itineraries, and reservations.',
+    icon: Briefcase,
+    role: 'travel_agent',
+  },
+  {
+    id: 'customer_support',
+    name: 'Customer Support Dashboard',
+    description: 'Handle support tickets, live chats, refunds, and complaints.',
+    icon: Headphones,
+    role: 'customer_support',
+  },
+  {
+    id: 'content_manager',
+    name: 'Content Manager Dashboard',
+    description: 'Curate destination guides, blog articles, media, and schedules.',
+    icon: FileText,
+    role: 'content_manager',
+  },
+];
+
+export function HomePage() {
+  const navigate = useNavigate();
+  const { demoLogin } = useAuthStore();
+  const [loadingRole, setLoadingRole] = useState<string | null>(null);
+  const [demoError, setDemoError] = useState<string | null>(null);
+
+  const handleExploreDemo = async (item: DemoCardItem) => {
+    if (item.isPublic) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
+    if (!item.role) return;
+    setDemoError(null);
+    setLoadingRole(item.role);
+    try {
+      await demoLogin(item.role);
+      navigate(getDashboardPathForRole(item.role));
+    } catch {
+      setDemoError('Unable to start demo session. Please ensure the backend is running.');
+    } finally {
+      setLoadingRole(null);
+    }
+  };
+
+  return (
+    <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 space-y-20">
+      <section className="mx-auto max-w-3xl text-center space-y-6">
+        <Badge>TripMate Core Foundation</Badge>
+        <h1 className="text-4xl font-extrabold tracking-tight text-charcoal-900 sm:text-5xl">
+          Plan, Explore &amp; Travel Smarter
+        </h1>
+        <p className="text-base text-muted-foreground sm:text-lg">
+          A modular full-stack foundation built with React, TypeScript, Express, MongoDB, and
+          role-based access control for Travelers, Partners, and Admins.
+        </p>
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <a href="#demo-center">
+            <Button size="lg">
+              <Sparkles className="h-4 w-4" />
+              Explore Demo
+            </Button>
+          </a>
+          <Link to="/register">
+            <Button variant="outline" size="lg">
+              Create Account
+            </Button>
+          </Link>
+        </div>
+      </section>
+
+      <section id="demo-center" className="scroll-mt-20 space-y-6">
+        <div className="text-center space-y-2">
+          <Badge variant="dark">8-Dashboard Demo Center</Badge>
+          <h2 className="text-2xl font-bold tracking-tight text-charcoal-900 sm:text-3xl">
+            Explore Every TripMate Workspace
+          </h2>
+          <p className="text-sm text-muted-foreground max-w-2xl mx-auto">
+            Launch any role-specific dashboard with isolated, read-only sample data and short-lived
+            demo sessions.
+          </p>
+        </div>
+
+        {demoError && (
+          <div className="mx-auto max-w-xl rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-2.5 text-center text-sm text-destructive">
+            {demoError}
+          </div>
+        )}
+
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {DEMO_DASHBOARDS.map((item) => {
+            const Icon = item.icon;
+            const isBusy = loadingRole === item.role;
+
+            return (
+              <Card key={item.id} className="flex flex-col justify-between">
+                <CardHeader className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/20 text-charcoal-900">
+                      <Icon className="h-5 w-5" />
+                    </span>
+                    <Badge variant="default">Demo Mode</Badge>
+                  </div>
+                  <CardTitle className="text-base">{item.name}</CardTitle>
+                  <CardDescription className="text-xs leading-relaxed">
+                    {item.description}
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <Button
+                    className="w-full"
+                    size="sm"
+                    variant={item.isPublic ? 'outline' : 'default'}
+                    disabled={isBusy}
+                    onClick={() => void handleExploreDemo(item)}
+                  >
+                    {item.isPublic
+                      ? 'Explore Website'
+                      : isBusy
+                        ? 'Starting Demo...'
+                        : 'Explore Demo'}
+                  </Button>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+      </section>
+    </div>
+  );
+}

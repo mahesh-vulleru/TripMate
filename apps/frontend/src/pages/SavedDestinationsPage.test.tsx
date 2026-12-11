@@ -25,6 +25,9 @@ describe('SavedDestinationsPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
     await waitFor(() => expect(removeSavedDestination).toHaveBeenCalledWith('dest-1'));
     await waitFor(() => expect(screen.getByText('Your shortlist is empty')).toBeInTheDocument());
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Kyoto removed from your saved destinations.'
+    );
   });
 
   it('shows a retry action when wishlist loading fails', async () => {

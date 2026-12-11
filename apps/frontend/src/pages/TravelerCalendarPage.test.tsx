@@ -44,7 +44,10 @@ describe('TravelerCalendarPage', () => {
     render(<MemoryRouter><TravelerCalendarPage /></MemoryRouter>);
     await screen.findByRole('heading', { name: monthName });
     fireEvent.click(screen.getByRole('button', { name: 'Next month' }));
-    expect(screen.getByRole('heading', { name: nextMonthName })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: nextMonthName })).toHaveAttribute(
+      'aria-live',
+      'polite',
+    );
     fireEvent.click(screen.getByRole('button', { name: 'Previous month' }));
     expect(screen.getByRole('heading', { name: monthName })).toBeInTheDocument();
   });

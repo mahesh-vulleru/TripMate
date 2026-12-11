@@ -112,6 +112,12 @@ export function DestinationDetailPage() {
     );
   }
 
+  const startingPrice = new Intl.NumberFormat(undefined, {
+    style: 'currency',
+    currency: destination.currency,
+    maximumFractionDigits: 0,
+  }).format(destination.startingPrice);
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:py-12">
       <Link
@@ -190,7 +196,7 @@ export function DestinationDetailPage() {
                   <div>
                     <p className="text-xs text-muted-foreground">Starting from</p>
                     <p className="text-2xl font-extrabold text-charcoal-900">
-                      ${destination.startingPrice.toLocaleString()}
+                      {startingPrice}
                     </p>
                   </div>
                   <span className="flex items-center gap-1 font-bold">

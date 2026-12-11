@@ -31,4 +31,22 @@ describe('DestinationDetailPage recent history', () => {
     expect(await screen.findByRole('heading', { name: 'Kyoto' })).toBeInTheDocument();
     expect(JSON.parse(localStorage.getItem('tripmate_recent_destinations') ?? '[]')).toEqual(['kyoto']);
   });
+
+  it('formats the starting price using the destination currency', async () => {
+    vi.mocked(fetchDestination).mockResolvedValue({
+      ...destination,
+      currency: 'EUR',
+      startingPrice: 1250,
+    });
+
+    render(<MemoryRouter initialEntries={['/explore/kyoto']}><Routes><Route path="/explore/:slug" element={<DestinationDetailPage />} /></Routes></MemoryRouter>);
+
+    expect(await screen.findByRole('heading', { name: 'Kyoto' })).toBeInTheDocument();
+    const formattedPrice = new Intl.NumberFormat(undefined, {
+      style: 'currency',
+      currency: 'EUR',
+      maximumFractionDigits: 0,
+    }).format(1250);
+    expect(screen.getByText(formattedPrice)).toBeInTheDocument();
+  });
 });

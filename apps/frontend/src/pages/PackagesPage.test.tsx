@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fetchPackage, fetchPackages } from '@/features/packages/packageApi';
@@ -48,6 +48,11 @@ describe('PackagesPage', () => {
     fireEvent.change(screen.getByPlaceholderText('Search packages or destinations'), { target: { value: 'Japan' } });
     expect(await screen.findByText(japanPackage.title)).toBeInTheDocument();
     expect(fetchPackages).toHaveBeenLastCalledWith(expect.objectContaining({ search: 'Japan', category: 'cultural' }), expect.any(AbortSignal));
+    fireEvent.click(screen.getByRole('button', { name: 'Clear package search' }));
+    expect(screen.getByPlaceholderText('Search packages or destinations')).toHaveValue('');
+    await waitFor(() => {
+      expect(fetchPackages).toHaveBeenLastCalledWith(expect.objectContaining({ search: undefined, category: 'cultural' }), expect.any(AbortSignal));
+    });
     fireEvent.change(screen.getByRole('spinbutton', { name: 'Minimum price' }), { target: { value: '1500' } });
     expect(await screen.findByText(japanPackage.title)).toBeInTheDocument();
     expect(fetchPackages).toHaveBeenLastCalledWith(expect.objectContaining({ minPrice: 1500 }), expect.any(AbortSignal));

@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import type { BlogArticle, ContentStatus } from '@/types/content.types';
 import { useDemoGuard } from '@/hooks/useDemoGuard';
+import { ContentStatusBadge } from './ContentStatusBadge';
 
 const STATUS_OPTIONS: { value: ContentStatus | 'all'; label: string }[] = [
   { value: 'all', label: 'All' },
@@ -13,13 +14,6 @@ const STATUS_OPTIONS: { value: ContentStatus | 'all'; label: string }[] = [
   { value: 'draft', label: 'Draft' },
   { value: 'archived', label: 'Archived' },
 ];
-
-const STATUS_COLORS: Record<ContentStatus, string> = {
-  published: 'bg-green-100 text-green-700',
-  in_review: 'bg-amber-100 text-amber-700',
-  draft: 'bg-charcoal-100 text-charcoal-700',
-  archived: 'bg-red-100 text-red-700',
-};
 
 function debounce<T extends (...args: unknown[]) => void>(fn: T, ms: number): T {
   let timeoutId: ReturnType<typeof setTimeout>;
@@ -281,6 +275,9 @@ export function ArticlesDataTable({
               <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider hidden md:table-cell">
                 Views
               </th>
+              <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider hidden md:table-cell">
+                Status
+              </th>
               <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                 Updated
               </th>
@@ -338,6 +335,9 @@ export function ArticlesDataTable({
                 </td>
                 <td className="px-4 py-3 hidden md:table-cell">
                   <p className="text-sm font-mono text-charcoal-700 tabular-nums">{article.views.toLocaleString()}</p>
+                </td>
+                <td className="px-4 py-3 hidden md:table-cell">
+                  <ContentStatusBadge status={article.status} size="sm" />
                 </td>
                 <td className="px-4 py-3 whitespace-nowrap">
                   <time className="text-sm text-muted-foreground" dateTime={article.updatedAt}>

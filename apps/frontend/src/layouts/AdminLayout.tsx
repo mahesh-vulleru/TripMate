@@ -1,5 +1,5 @@
-import { LogOut, ShieldCheck } from 'lucide-react';
-import { Link, Outlet } from 'react-router-dom';
+import { LogOut, ShieldCheck, Users } from 'lucide-react';
+import { Link, NavLink, Outlet } from 'react-router-dom';
 import { DemoModeBanner } from '@/components/demo/DemoModeBanner';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -19,12 +19,13 @@ export function AdminLayout() {
         </Link>
 
         <nav className="flex-1 space-y-1">
-          <Link
-            to="/admin"
-            className="flex items-center gap-2 rounded-lg bg-charcoal-800 px-3 py-2 text-sm font-medium text-cream-50"
-          >
+          <NavLink to="/admin" end className={({ isActive }) => `flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium ${isActive ? 'bg-charcoal-800 text-cream-50' : 'text-cream-200 hover:bg-charcoal-800 hover:text-cream-50'}`}>
             Admin Overview
-          </Link>
+          </NavLink>
+          <NavLink to="/admin/users" end className={({ isActive }) => `flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium ${isActive ? 'bg-charcoal-800 text-cream-50' : 'text-cream-200 hover:bg-charcoal-800 hover:text-cream-50'}`}>
+            <Users className="h-4 w-4" />
+            User Management
+          </NavLink>
         </nav>
 
         <div className="border-t border-charcoal-700 pt-4 space-y-3">

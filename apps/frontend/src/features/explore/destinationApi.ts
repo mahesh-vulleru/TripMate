@@ -35,9 +35,10 @@ export async function fetchDestination(slug: string, signal?: AbortSignal): Prom
   return response.data.data;
 }
 
-export async function fetchWishlist(): Promise<string[]> {
+export async function fetchWishlist(signal?: AbortSignal): Promise<string[]> {
   const response = await apiClient.get<ApiSuccessResponse<{ destinationIds: string[] }>>(
-    '/destinations/wishlist'
+    '/destinations/wishlist',
+    { signal }
   );
   return response.data.data.destinationIds;
 }

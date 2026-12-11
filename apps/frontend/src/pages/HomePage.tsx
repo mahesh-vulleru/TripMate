@@ -7,14 +7,28 @@ import {
   Globe,
   Headphones,
   ShieldCheck,
-  Sparkles,
 } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
-import { type DemoRole, getDashboardPathForRole, useAuthStore } from '@/store/authStore';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/Card';
+import { CategoriesSection } from '@/features/home/CategoriesSection';
+import { FeaturedPackagesSection } from '@/features/home/FeaturedPackagesSection';
+import { HeroSection } from '@/features/home/HeroSection';
+import { PopularDestinationsSection } from '@/features/home/PopularDestinationsSection';
+import { RecentlyViewedDestinationsSection } from '@/features/home/RecentlyViewedDestinationsSection';
+import {
+  type DemoRole,
+  getDashboardPathForRole,
+  useAuthStore,
+} from '@/store/authStore';
 
 interface DemoCardItem {
   id: string;
@@ -86,7 +100,9 @@ const DEMO_DASHBOARDS: DemoCardItem[] = [
 
 export function HomePage() {
   const navigate = useNavigate();
-  const { demoLogin } = useAuthStore();
+  const { demoLogin, user } = useAuthStore();
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState('all');
   const [loadingRole, setLoadingRole] = useState<string | null>(null);
   const [demoError, setDemoError] = useState<string | null>(null);
 
@@ -97,53 +113,163 @@ export function HomePage() {
     }
 
     if (!item.role) return;
+
     setDemoError(null);
     setLoadingRole(item.role);
+
     try {
       await demoLogin(item.role);
       navigate(getDashboardPathForRole(item.role));
     } catch {
-      setDemoError('Unable to start demo session. Please ensure the backend is running.');
+      setDemoError(
+        'Unable to start demo session. Please ensure the backend is running.',
+      );
     } finally {
       setLoadingRole(null);
     }
   };
 
+  const handleSearchSubmit = () => {
+    const query = searchQuery.trim();
+    navigate(query ? `/explore?q=${encodeURIComponent(query)}` : '/explore');
+  };
+
+  const handleSelectCategory = (category: string) => {
+    setSelectedCategory(category);
+    navigate(
+      category === 'all'
+        ? '/explore'
+        : `/explore?category=${encodeURIComponent(category)}`,
+    );
+  };
+
   return (
-    <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 space-y-20">
-      <section className="mx-auto max-w-3xl text-center space-y-6">
-        <Badge>TripMate Core Foundation</Badge>
-        <h1 className="text-4xl font-extrabold tracking-tight text-charcoal-900 sm:text-5xl">
-          Plan, Explore &amp; Travel Smarter
-        </h1>
-        <p className="text-base text-muted-foreground sm:text-lg">
-          A modular full-stack foundation built with React, TypeScript, Express, MongoDB, and
-          role-based access control for Travelers, Partners, and Admins.
+    <div className="mx-auto max-w-7xl space-y-16 px-4 py-10 sm:space-y-20 sm:px-6 sm:py-14">
+      <HeroSection
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        onSearchSubmit={handleSearchSubmit}
+        planHref={user ? getDashboardPathForRole(user.role) : '/register'}
+      />
+
+      <CategoriesSection
+        selectedCategory={selectedCategory}
+        onSelectCategory={handleSelectCategory}
+      />
+
+      <PopularDestinationsSection />
+
+      <FeaturedPackagesSection />
+
+      <RecentlyViewedDestinationsSection />
+
+      <section
+        id="why-tripmate"
+        className="scroll-mt-24 space-y-6"
+        aria-labelledby="why-tripmate-heading"
+      >
+        <div className="max-w-2xl">
+          <Badge variant="secondary">Plan with clarity</Badge>
+          <h2
+            id="why-tripmate-heading"
+            className="mt-2 text-2xl font-bold tracking-tight text-charcoal-900 sm:text-3xl"
+          >
+            Why plan with TripMate?
+          </h2>
+          <p className="mt-2 text-sm leading-6 text-muted-foreground">
+            Keep discovery and trip planning connected from your first
+            destination search to your saved travel dates.
+          </p>
+        </div>
+
+        <div className="grid gap-4 md:grid-cols-3">
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">
+                Explore destinations
+              </CardTitle>
+              <CardDescription>
+                Browse destination details and filters from the TripMate
+                catalog.
+              </CardDescription>
+            </CardHeader>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">Compare packages</CardTitle>
+              <CardDescription>
+                Review package pricing, duration, destinations, and included
+                services.
+              </CardDescription>
+            </CardHeader>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">Keep trips organized</CardTitle>
+              <CardDescription>
+                Create an account to manage upcoming plans and past journeys.
+              </CardDescription>
+            </CardHeader>
+          </Card>
+        </div>
+      </section>
+
+      <section
+        id="about-tripmate"
+        className="scroll-mt-24 rounded-2xl border border-border bg-card p-6 sm:p-8"
+        aria-labelledby="about-tripmate-heading"
+      >
+        <Badge>About TripMate</Badge>
+        <h2
+          id="about-tripmate-heading"
+          className="mt-2 text-2xl font-bold tracking-tight text-charcoal-900"
+        >
+          A clearer way to organize your travel plans
+        </h2>
+        <p className="mt-3 max-w-3xl text-sm leading-7 text-muted-foreground">
+          TripMate brings destination discovery, curated travel packages, and
+          your own trip dates together in one account. Explore at your own pace,
+          then sign in to keep upcoming plans and past journeys organized.
         </p>
-        <div className="flex flex-wrap items-center justify-center gap-3">
-          <a href="#demo-center">
-            <Button size="lg">
-              <Sparkles className="h-4 w-4" />
-              Explore Demo
-            </Button>
-          </a>
-          <Link to="/register">
-            <Button variant="outline" size="lg">
-              Create Account
-            </Button>
+        <div className="mt-5 flex flex-wrap gap-3">
+          <Link to="/explore">
+            <Button variant="secondary">Explore destinations</Button>
+          </Link>
+          <Link to="/packages">
+            <Button variant="outline">Browse packages</Button>
+          </Link>
+        </div>
+      </section>
+
+      <section className="rounded-2xl border border-border bg-card p-6 sm:p-8">
+        <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+          <div>
+            <Badge>Curated journeys</Badge>
+            <h2 className="mt-2 text-2xl font-bold tracking-tight text-charcoal-900">
+              Ready-made trips, made for you
+            </h2>
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
+              Explore itineraries with stays, transfers, and memorable
+              experiences already brought together.
+            </p>
+          </div>
+          <Link to="/packages" className="shrink-0">
+            <Button variant="secondary">Explore travel packages</Button>
           </Link>
         </div>
       </section>
 
       <section id="demo-center" className="scroll-mt-20 space-y-6">
-        <div className="text-center space-y-2">
+        <div className="space-y-2 text-center">
           <Badge variant="dark">8-Dashboard Demo Center</Badge>
           <h2 className="text-2xl font-bold tracking-tight text-charcoal-900 sm:text-3xl">
             Explore Every TripMate Workspace
           </h2>
-          <p className="text-sm text-muted-foreground max-w-2xl mx-auto">
-            Launch any role-specific dashboard with isolated, read-only sample data and short-lived
-            demo sessions.
+          <p className="mx-auto max-w-2xl text-sm text-muted-foreground">
+            Launch any role-specific dashboard with isolated, read-only sample
+            data and short-lived demo sessions.
           </p>
         </div>
 
@@ -159,7 +285,10 @@ export function HomePage() {
             const isBusy = loadingRole === item.role;
 
             return (
-              <Card key={item.id} className="flex flex-col justify-between">
+              <Card
+                key={item.id}
+                className="flex flex-col justify-between"
+              >
                 <CardHeader className="space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/20 text-charcoal-900">
@@ -172,6 +301,7 @@ export function HomePage() {
                     {item.description}
                   </CardDescription>
                 </CardHeader>
+
                 <CardContent>
                   <Button
                     className="w-full"

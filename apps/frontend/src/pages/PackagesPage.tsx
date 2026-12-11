@@ -1,4 +1,4 @@
-import { AlertCircle, Search } from 'lucide-react';
+import { AlertCircle, Search, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Badge } from '@/components/ui/Badge';
@@ -114,7 +114,7 @@ export function PackagesPage() {
           <Button type="button" variant={showSaved ? 'default' : 'outline'} aria-pressed={showSaved} onClick={() => setShowSaved(true)}>Saved packages ({savedSlugs.length})</Button>
         </div>
         <div className="grid gap-3 rounded-xl border border-border bg-card p-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_auto_auto]">
-          <label className="relative block"><span className="sr-only">Search packages or destinations</span><Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-muted-foreground" /><Input className="pl-9" placeholder="Search packages or destinations" value={search} onChange={(event) => updateParam('q', event.target.value)} /></label>
+          <label className="relative block"><span className="sr-only">Search packages or destinations</span><Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-muted-foreground" /><Input className="pl-9 pr-10" placeholder="Search packages or destinations" value={search} onChange={(event) => updateParam('q', event.target.value)} />{search && <button type="button" aria-label="Clear package search" onClick={() => updateParam('q', '')} className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><X aria-hidden="true" className="h-4 w-4" /></button>}</label>
           <label><span className="sr-only">Package category</span><select aria-label="Package category" value={category} onChange={(event) => updateParam('category', event.target.value)} className="h-10 w-full rounded-lg border border-input bg-card px-3 text-sm sm:min-w-44"><option value="">All categories</option>{categories.slice(1).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
           <label><span className="sr-only">Minimum price</span><Input aria-label="Minimum price" type="number" min="0" placeholder="Min price" value={minPrice} onChange={(event) => updateParam('minPrice', event.target.value)} /></label>
           <label><span className="sr-only">Maximum price</span><Input aria-label="Maximum price" type="number" min="0" placeholder="Max price" value={maxPrice} onChange={(event) => updateParam('maxPrice', event.target.value)} /></label>

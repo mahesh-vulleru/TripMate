@@ -30,6 +30,8 @@ function readFilters(params: URLSearchParams): DestinationFilterValues {
   return {
     search: params.get('q') ?? '',
     country: params.get('country') ?? '',
+    location: params.get('location') ?? '',
+    featured: (params.get('featured') as 'true' | 'false' | null) ?? '',
     category: (params.get('category') as DestinationCategory | null) ?? '',
     budget: (params.get('budget') as DestinationBudget | null) ?? '',
     type: (params.get('type') as DestinationType | null) ?? '',
@@ -44,6 +46,7 @@ export function ExplorePage() {
   const user = useAuthStore((state) => state.user);
   const [destinations, setDestinations] = useState<Destination[]>([]);
   const [countries, setCountries] = useState<string[]>([]);
+  const [locations, setLocations] = useState<string[]>([]);
   const [pagination, setPagination] = useState<DestinationPagination | null>(null);
   const [page, setPage] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
@@ -83,6 +86,8 @@ export function ExplorePage() {
       {
         search: deferredSearch || undefined,
         country: filters.country || undefined,
+        location: filters.location || undefined,
+        featured: filters.featured || undefined,
         category: filters.category || undefined,
         budget: filters.budget || undefined,
         type: filters.type || undefined,
@@ -97,6 +102,7 @@ export function ExplorePage() {
           page === 1 ? response.data.items : [...current, ...response.data.items]
         );
         setCountries(response.data.filters.countries);
+        setLocations(response.data.filters.locations ?? []);
         setPagination(response.pagination);
       })
       .catch((err) => {
@@ -116,6 +122,8 @@ export function ExplorePage() {
     filters.budget,
     filters.category,
     filters.country,
+    filters.featured,
+    filters.location,
     filters.sort,
     filters.type,
     page,
@@ -185,6 +193,7 @@ export function ExplorePage() {
         <DestinationFilters
           values={filters}
           countries={countries}
+          locations={locations}
           onChange={updateFilter}
           onReset={resetFilters}
         />
@@ -198,7 +207,7 @@ export function ExplorePage() {
         <div className="flex items-end justify-between gap-4">
           <div>
             <h2 className="text-2xl font-bold text-charcoal-900">Find your next favorite place</h2>
-            <p className="mt-1 text-sm text-muted-foreground">
+            <p role="status" aria-atomic="true" className="mt-1 text-sm text-muted-foreground">
               {pagination
                 ? `${pagination.total} destination${pagination.total === 1 ? '' : 's'} found`
                 : 'Searching the collection...'}

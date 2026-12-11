@@ -11,8 +11,15 @@ import {
   saveDestination,
 } from '@/features/explore/destinationApi';
 import type { Destination } from '@/features/explore/types';
+import { recordRecentlyViewedDestination } from '@/features/explore/recentlyViewed';
 import { getApiErrorMessage } from '@/lib/api';
 import { useAuthStore } from '@/store/authStore';
+
+function formatCreatedDate(value?: string | null) {
+  if (!value) return 'Date unavailable';
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? 'Date unavailable' : date.toLocaleDateString();
+}
 
 export function DestinationDetailPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -31,7 +38,10 @@ export function DestinationDetailPage() {
     setError(null);
 
     void fetchDestination(slug, controller.signal)
-      .then(setDestination)
+      .then((item) => {
+        recordRecentlyViewedDestination(item.slug);
+        setDestination(item);
+      })
       .catch((err) => {
         if (!controller.signal.aborted) {
           setError(getApiErrorMessage(err, 'Unable to load this destination'));
@@ -108,6 +118,12 @@ export function DestinationDetailPage() {
     );
   }
 
+  const startingPrice = new Intl.NumberFormat(undefined, {
+    style: 'currency',
+    currency: destination.currency,
+    maximumFractionDigits: 0,
+  }).format(destination.startingPrice);
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:py-12">
       <Link
@@ -120,11 +136,17 @@ export function DestinationDetailPage() {
 
       <section className="mt-6 overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
         <div className="relative h-[22rem] sm:h-[30rem]">
-          <img
-            src={destination.imageUrl}
-            alt={`${destination.name}, ${destination.country}`}
-            className="h-full w-full object-cover"
-          />
+          {destination.imageUrl ? (
+            <img
+              src={destination.imageUrl}
+              alt={`${destination.name}, ${destination.country}`}
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            <div role="img" aria-label={`${destination.name} image unavailable`} className="flex h-full items-center justify-center bg-cream-200 text-sm text-muted-foreground">
+              Image unavailable
+            </div>
+          )}
           <div className="absolute inset-0 bg-gradient-to-t from-charcoal-900/85 via-transparent to-transparent" />
           <div className="absolute inset-x-0 bottom-0 p-6 text-cream-50 sm:p-10">
             <div className="flex flex-wrap items-center gap-2">
@@ -133,6 +155,9 @@ export function DestinationDetailPage() {
               </Badge>
               <Badge className="border-cream-50/20 bg-charcoal-900/50 text-cream-50 capitalize">
                 {destination.type}
+              </Badge>
+              <Badge className={destination.featured ? 'border-none bg-gold-400 text-charcoal-900' : 'border-cream-50/20 bg-charcoal-900/50 text-cream-50'}>
+                {typeof destination.featured === 'boolean' ? (destination.featured ? 'Featured' : 'Not featured') : 'Status unavailable'}
               </Badge>
             </div>
             <h1 className="mt-3 text-4xl font-extrabold tracking-tight sm:text-5xl">{destination.name}</h1>
@@ -186,10 +211,13 @@ export function DestinationDetailPage() {
                   <div>
                     <p className="text-xs text-muted-foreground">Starting from</p>
                     <p className="text-2xl font-extrabold text-charcoal-900">
-                      ${destination.startingPrice.toLocaleString()}
+                      {startingPrice}
                     </p>
                   </div>
-                  <span className="flex items-center gap-1 font-bold">
+                  <span
+                    aria-label={`${destination.rating.toFixed(1)} out of 5 stars`}
+                    className="flex items-center gap-1 font-bold"
+                  >
                     <Star className="h-5 w-5 fill-gold-500 text-gold-500" />
                     {destination.rating.toFixed(1)}
                   </span>
@@ -214,11 +242,16 @@ export function DestinationDetailPage() {
                     <dt className="text-muted-foreground">Budget level</dt>
                     <dd className="capitalize font-medium">{destination.budget}</dd>
                   </div>
+                  <div className="flex items-start justify-between gap-4">
+                    <dt className="text-muted-foreground">Created</dt>
+                    <dd className="text-right font-medium">{formatCreatedDate(destination.createdAt)}</dd>
+                  </div>
                 </dl>
 
                 <Button
                   className="w-full"
                   variant={isSaved ? 'secondary' : 'default'}
+                  aria-pressed={isSaved}
                   disabled={isSaving}
                   onClick={() => void toggleSaved()}
                 >

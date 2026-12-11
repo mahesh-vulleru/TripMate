@@ -3,12 +3,24 @@ import { useNavigate } from 'react-router-dom';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { useAuthStore } from '@/store/authStore';
+import { useDemoGuard } from '@/hooks/useDemoGuard';
+import { useEffect, useState } from 'react';
 
 export function DemoModeBanner() {
   const { user, logout } = useAuthStore();
+  const { isDemoMode, demoRole, formatRemainingTime, remainingSeconds } = useDemoGuard();
   const navigate = useNavigate();
+  const [timeString, setTimeString] = useState('');
 
-  if (!user?.isDemo) return null;
+  useEffect(() => {
+    if (!isDemoMode) return;
+    const updateTime = () => setTimeString(formatRemainingTime());
+    updateTime();
+    const interval = setInterval(updateTime, 1000);
+    return () => clearInterval(interval);
+  }, [isDemoMode, formatRemainingTime, remainingSeconds]);
+
+  if (!isDemoMode) return null;
 
   const handleReturnToDemoCenter = () => {
     navigate('/#demo-center');
@@ -25,12 +37,20 @@ export function DemoModeBanner() {
         <div className="flex flex-wrap items-center gap-2.5 text-xs sm:text-sm">
           <span className="inline-flex items-center gap-1.5 font-semibold text-gold-400">
             <Sparkles className="h-4 w-4" />
-            Demo Mode
+            Demo Mode Active
           </span>
           <Badge variant="default" className="bg-gold-500 text-charcoal-900 border-none">
-            Role: {user.role.replace('_', ' ')}
+            Role: {demoRole?.replace('_', ' ') ?? 'content_manager'}
           </Badge>
-          <span className="text-cream-200/80">Session: Active (Read-Only Sample Data)</span>
+          <span className="text-cream-200/80">
+            Isolated sample data in use. Production MongoDB records are protected.
+          </span>
+          {timeString && (
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-gold-500/20 text-gold-300 font-mono">
+              <Sparkles className="h-3 w-3" />
+              Session: {timeString} remaining
+            </span>
+          )}
         </div>
 
         <div className="flex items-center gap-2">

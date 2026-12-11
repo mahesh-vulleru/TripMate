@@ -30,11 +30,13 @@ export interface Destination {
   highlights: string[];
   bestTimeToVisit: string;
   idealDuration: string;
-  featured: boolean;
+  featured?: boolean | null;
+  createdAt?: string | null;
 }
 
 export interface DestinationFilters {
   countries: string[];
+  locations?: string[];
 }
 
 export interface DestinationPagination {
@@ -53,6 +55,8 @@ export interface DestinationListData {
 export interface DestinationQuery {
   search?: string;
   country?: string;
+  location?: string;
+  featured?: 'true' | 'false';
   category?: DestinationCategory;
   budget?: DestinationBudget;
   type?: DestinationType;

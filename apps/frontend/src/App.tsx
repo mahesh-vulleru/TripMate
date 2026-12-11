@@ -22,6 +22,7 @@ import { SavedDestinationsPage } from '@/pages/SavedDestinationsPage';
 import { RoleDashboardPage } from '@/pages/RoleDashboardPage';
 import { UnauthorizedPage } from '@/pages/UnauthorizedPage';
 import { UserManagementPage } from '@/pages/UserManagementPage';
+import { ContentOverviewPage } from '@/pages/content/ContentOverviewPage';
 import { useAuthStore } from '@/store/authStore';
 
 export function App() {
@@ -161,16 +162,7 @@ export function App() {
           }
         >
           <Route element={<ContentManagerLayout />}>
-            <Route
-              path="/content"
-              element={
-                <RoleDashboardPage
-                  title="Content Manager Dashboard"
-                  description="Manage destination content, blog articles, media assets, and publishing schedules."
-                  roleKey="content_manager"
-                />
-              }
-            />
+            <Route path="/content" element={<ContentOverviewPage />} />
           </Route>
         </Route>
 

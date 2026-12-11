@@ -32,6 +32,13 @@ const travelPackage: TravelPackage = {
   duration: '10 days',
 };
 
+const formatUSD = (amount: number) =>
+  new Intl.NumberFormat(undefined, {
+    style: 'currency',
+    currency: 'USD',
+    maximumFractionDigits: 0,
+  }).format(amount);
+
 function renderPage() {
   return render(
     <MemoryRouter initialEntries={['/packages/japan-cultural-trail']}>
@@ -63,7 +70,8 @@ describe('PackageDetailPage', () => {
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        (_, element) => element?.textContent === 'About US$345 per day',
+        (_, element) =>
+          element?.textContent === `About ${formatUSD(345)} per day`,
       ),
     ).toBeInTheDocument();
   });
@@ -71,14 +79,18 @@ describe('PackageDetailPage', () => {
   it('recalculates the estimated total for the selected traveler count', async () => {
     renderPage();
 
-    expect(
-      await screen.findByText(/Estimated total for 1 traveler:/),
-    ).toBeInTheDocument();
+    await screen.findByRole('spinbutton', { name: 'Travelers' });
+    const estimate = screen.getByText(
+      (_, element) => element?.getAttribute('aria-live') === 'polite',
+    );
+    expect(estimate).toHaveTextContent(
+      `Estimated total for 1 traveler: ${formatUSD(3450)}`,
+    );
     fireEvent.change(screen.getByRole('spinbutton', { name: 'Travelers' }), {
       target: { value: '3' },
     });
-    expect(screen.getByText(/Estimated total for 3 travelers:/)).toHaveTextContent(
-      'US$10,350',
+    expect(estimate).toHaveTextContent(
+      `Estimated total for 3 travelers: ${formatUSD(10350)}`,
     );
   });
 });

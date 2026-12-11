@@ -30,6 +30,10 @@ describe('PackagesPage', () => {
   it('renders persisted package content and opens package details', async () => {
     renderPage();
     expect(await screen.findByText(japanPackage.title)).toBeInTheDocument();
+    expect(screen.getByText('1 package available')).toHaveAttribute(
+      'aria-live',
+      'polite',
+    );
     expect(screen.getByText('Tokyo · Kyoto · Osaka')).toBeInTheDocument();
     expect(screen.getByText(/3,450/)).toBeInTheDocument();
     expect(screen.getByText('10 Days / 9 Nights')).toBeInTheDocument();

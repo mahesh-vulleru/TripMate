@@ -124,7 +124,7 @@ export function PackagesPage() {
           </div>
         </div>
 
-        <div className="flex items-end justify-between gap-4"><div><h2 id="package-results-heading" className="text-2xl font-bold text-charcoal-900">Find your next journey</h2><p className="mt-1 text-sm text-muted-foreground">{isLoading ? 'Loading packages…' : `${total} package${total === 1 ? '' : 's'} available`}</p></div>{(search || category || minPrice || maxPrice || sort !== 'featured') && <Button variant="ghost" size="sm" onClick={() => setSearchParams({}, { replace: true })}>Clear filters</Button>}</div>
+        <div className="flex items-end justify-between gap-4"><div><h2 id="package-results-heading" className="text-2xl font-bold text-charcoal-900">Find your next journey</h2><p aria-live="polite" aria-atomic="true" className="mt-1 text-sm text-muted-foreground">{isLoading ? 'Loading packages…' : `${total} package${total === 1 ? '' : 's'} available`}</p></div>{(search || category || minPrice || maxPrice || sort !== 'featured') && <Button variant="ghost" size="sm" onClick={() => setSearchParams({}, { replace: true })}>Clear filters</Button>}</div>
 
         {showSaved ? savedLoading ? <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" role="status" aria-label="Loading saved packages">{Array.from({ length: 2 }, (_, index) => <div key={index} className="animate-pulse rounded-xl border border-border bg-card p-6"><div className="h-5 w-2/3 rounded bg-cream-200" /></div>)}</div>
           : savedError ? <Card><CardContent className="py-12 text-center"><p role="alert" className="text-sm text-destructive">{savedError}</p><Button className="mt-3" variant="outline" onClick={() => setSavedSlugs([...savedSlugs])}>Try again</Button></CardContent></Card>

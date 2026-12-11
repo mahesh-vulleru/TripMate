@@ -1,4 +1,5 @@
 import type { RecentActivityItem } from '@/types/content.types';
+import { ContentStatusBadge } from './ContentStatusBadge';
 
 function getTypeIcon(type: RecentActivityItem['type']) {
   switch (type) {
@@ -29,15 +30,6 @@ function getTypeIcon(type: RecentActivityItem['type']) {
         </svg>
       );
   }
-}
-
-function getStatusColor(status: string) {
-  const lower = status.toLowerCase();
-  if (lower === 'published' || lower === 'active') return 'bg-green-100 text-green-700';
-  if (lower === 'draft') return 'bg-charcoal-100 text-charcoal-700';
-  if (lower === 'in_review' || lower === 'pending') return 'bg-amber-100 text-amber-700';
-  if (lower === 'archived' || lower === 'inactive') return 'bg-red-100 text-red-700';
-  return 'bg-primary/10 text-primary';
 }
 
 function formatDate(dateStr: string): string {
@@ -96,9 +88,7 @@ export function RecentActivityPreview({ items, loading = false }: RecentActivity
               <p className="text-sm font-medium text-charcoal-900 truncate">{item.title}</p>
               <p className="text-xs text-muted-foreground capitalize">{item.type}</p>
             </div>
-            <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${getStatusColor(item.status)} flex-shrink-0`}>
-              {item.status.replace('_', ' ')}
-            </span>
+            <ContentStatusBadge status={item.status as 'draft' | 'in_review' | 'published' | 'archived'} size="sm" />
             <time className="text-xs text-muted-foreground whitespace-nowrap flex-shrink-0" dateTime={item.updatedAt}>
               {formatDate(item.updatedAt)}
             </time>

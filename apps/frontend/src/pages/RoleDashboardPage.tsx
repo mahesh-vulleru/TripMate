@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Badge } from '@/components/ui/Badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
+import { AgentReservationOverview } from '@/features/agent/AgentReservationOverview';
 import { AgentPackageFinder } from '@/features/agent/AgentPackageFinder';
 import { AITripPlanner } from '@/features/trips/AITripPlanner';
 import { UpcomingTripsSection } from '@/features/trips/UpcomingTripsSection';
@@ -65,6 +66,10 @@ export function RoleDashboardPage({ title, description, roleKey }: RoleDashboard
       {roleKey === 'user' && <UpcomingTripsSection />}
       {roleKey === 'user' && <AITripPlanner />}
       {roleKey === 'travel_agent' && <AgentPackageFinder />}
+
+      {user?.isDemo && roleKey === 'travel_agent' && sampleData && (
+        <AgentReservationOverview reservations={sampleData.reservations} />
+      )}
 
       {user?.isDemo && (
         <div className="grid gap-4 md:grid-cols-2">

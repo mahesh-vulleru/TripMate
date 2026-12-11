@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Activity, ArrowUpRight, CalendarDays, CheckCircle2, CircleDollarSign, Compass, MapPin, RefreshCw, UserRoundCheck, Users, WalletCards } from 'lucide-react';
+import { Activity, ArrowUpRight, CalendarDays, CheckCircle2, CircleDollarSign, Compass, MapPin, RefreshCw, UserRoundCheck, UserRoundX, Users, WalletCards } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Badge } from '@/components/ui/Badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
@@ -21,6 +21,7 @@ interface Overview {
 const metrics = [
   { label: 'Total users', key: 'users', icon: Users, style: 'bg-amber-100 text-amber-800' },
   { label: 'Active users', key: 'activeUsers', icon: UserRoundCheck, style: 'bg-emerald-100 text-emerald-800' },
+  { label: 'Inactive users', key: 'inactiveUsers', icon: UserRoundX, style: 'bg-rose-100 text-rose-800' },
   { label: 'Total bookings', key: 'bookings', icon: CalendarDays, style: 'bg-blue-100 text-blue-800' },
   { label: 'Revenue', key: 'revenue', icon: CircleDollarSign, style: 'bg-emerald-100 text-emerald-800' },
   { label: 'Active trips', key: 'activeTrips', icon: Compass, style: 'bg-violet-100 text-violet-800' },
@@ -69,6 +70,10 @@ export function AdminOverviewPage() {
     ? data?.users.total
     : key === 'activeUsers'
       ? data?.users.active ?? 0
+      : key === 'inactiveUsers'
+        ? data?.users.total != null && data.users.active != null
+          ? Math.max(data.users.total - data.users.active, 0)
+          : 0
       : data?.[key];
 
   return (

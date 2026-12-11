@@ -74,6 +74,7 @@ describe('ExplorePage', () => {
     expect(await screen.findByText('Kyoto')).toBeInTheDocument();
     expect(screen.getByText(/Kansai Region, Japan/i)).toBeInTheDocument();
     expect(screen.getByText('$1,180')).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('1 destination found');
   });
 
   it('updates server query parameters when filters change', async () => {

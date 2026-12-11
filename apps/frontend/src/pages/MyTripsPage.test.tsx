@@ -116,6 +116,15 @@ describe('MyTripsPage', () => {
     fireEvent.change(screen.getByLabelText('Start date'), {
       target: { value: newTrip.startDate },
     });
+    expect(screen.getByLabelText('End date')).toHaveAttribute(
+      'min',
+      newTrip.startDate,
+    );
+    expect(screen.getByLabelText('End date')).toHaveAttribute(
+      'aria-describedby',
+      'trip-end-date-hint',
+    );
+    expect(screen.getByText('Choose the same day or a later date.')).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText('End date'), {
       target: { value: newTrip.endDate },
     });

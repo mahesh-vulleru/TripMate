@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fetchPackage, fetchPackages } from '@/features/packages/packageApi';
@@ -81,5 +81,13 @@ describe('PackagesPage', () => {
     expect(fetchPackage).toHaveBeenCalledWith(japanPackage.slug, expect.any(AbortSignal));
     fireEvent.click(screen.getByRole('button', { name: `Remove ${japanPackage.title} from saved packages` }));
     expect(await screen.findByText('No saved packages yet')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Browse all packages' }));
+    expect(await screen.findByText(japanPackage.title)).toBeInTheDocument();
+    expect(
+      within(screen.getByRole('group', { name: 'Package list' })).getByRole(
+        'button',
+        { name: 'All packages' },
+      ),
+    ).toHaveAttribute('aria-pressed', 'true');
   });
 });

@@ -238,7 +238,7 @@ export function PackageDetailPage() {
                 />
               </label>
 
-              <p className="mt-3 text-sm text-muted-foreground">
+              <p aria-live="polite" aria-atomic="true" className="mt-3 text-sm text-muted-foreground">
                 Estimated total for {travelerCount}{' '}
                 {travelerCount === 1 ? 'traveler' : 'travelers'}:{' '}
                 <span className="font-semibold text-charcoal-900">

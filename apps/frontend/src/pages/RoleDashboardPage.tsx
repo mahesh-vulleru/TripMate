@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Badge } from '@/components/ui/Badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
 import { AgentCustomerDirectory } from '@/features/agent/AgentCustomerDirectory';
+import { AgentItineraryOverview } from '@/features/agent/AgentItineraryOverview';
 import { AgentReservationOverview } from '@/features/agent/AgentReservationOverview';
 import { AgentPackageFinder } from '@/features/agent/AgentPackageFinder';
 import { AITripPlanner } from '@/features/trips/AITripPlanner';
@@ -70,6 +71,10 @@ export function RoleDashboardPage({ title, description, roleKey }: RoleDashboard
 
       {user?.isDemo && roleKey === 'travel_agent' && sampleData && (
         <AgentCustomerDirectory customers={sampleData.customers} />
+      )}
+
+      {user?.isDemo && roleKey === 'travel_agent' && sampleData && (
+        <AgentItineraryOverview itineraries={sampleData.itineraries} />
       )}
 
       {user?.isDemo && roleKey === 'travel_agent' && sampleData && (

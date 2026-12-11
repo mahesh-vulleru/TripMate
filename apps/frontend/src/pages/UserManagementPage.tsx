@@ -96,6 +96,18 @@ const roles: UserRole[] = [
 
 const roleLabel = (role: UserRole) => role.replaceAll('_', ' ');
 
+const roleBadgeClass = (role: UserRole) =>
+  ({
+    admin: 'border-charcoal-700 bg-charcoal-800 text-cream-50',
+    user: 'border-gold-400 bg-gold-400/25 text-charcoal-900',
+    partner: 'border-sky-200 bg-sky-100 text-sky-900',
+    hotel_partner: 'border-teal-200 bg-teal-100 text-teal-900',
+    transport_partner: 'border-violet-200 bg-violet-100 text-violet-900',
+    travel_agent: 'border-indigo-200 bg-indigo-100 text-indigo-900',
+    customer_support: 'border-orange-200 bg-orange-100 text-orange-900',
+    content_manager: 'border-rose-200 bg-rose-100 text-rose-900',
+  })[role];
+
 const dateLabel = (date: string) =>
   new Date(date).toLocaleDateString(undefined, {
     year: 'numeric',
@@ -230,6 +242,10 @@ export function UserManagementPage() {
   const sortPreset: SortPreset = (() => {
     if (sortBy === 'createdAt') {
       return sortOrder === 'asc' ? 'oldest' : 'newest';
+    }
+
+    if (sortBy === 'isActive') {
+      return sortOrder === 'asc' ? 'status-asc' : 'status-desc';
     }
 
     return `${sortBy}-${sortOrder}` as SortPreset;
@@ -744,7 +760,9 @@ export function UserManagementPage() {
                           {user.email}
                         </td>
                         <td className="px-3 py-3">
-                          <Badge variant="secondary" className="capitalize">
+                          <Badge
+                            className={`${roleBadgeClass(user.role)} capitalize`}
+                          >
                             {roleLabel(user.role)}
                           </Badge>
                         </td>
@@ -799,7 +817,9 @@ export function UserManagementPage() {
                       </Badge>
                     </div>
                     <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                      <Badge variant="secondary" className="capitalize">
+                      <Badge
+                        className={`${roleBadgeClass(user.role)} capitalize`}
+                      >
                         {roleLabel(user.role)}
                       </Badge>
                       <span>Registered {dateLabel(user.createdAt)}</span>

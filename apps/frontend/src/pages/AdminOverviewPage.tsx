@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
-import { Activity, ArrowUpRight, CalendarDays, CheckCircle2, CircleDollarSign, Compass, Copy, MapPin, RefreshCw, TrendingUp, UserRoundCheck, UserRoundX, Users, WalletCards } from 'lucide-react';
+import { Activity, ArrowUpRight, CalendarDays, CheckCircle2, CircleDollarSign, Compass, Copy, Download, MapPin, RefreshCw, TrendingUp, UserRoundCheck, UserRoundX, Users, WalletCards } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Badge } from '@/components/ui/Badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
@@ -52,6 +52,7 @@ export function AdminOverviewPage() {
   const [data, setData] = useState<Overview | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [exportError, setExportError] = useState<string | null>(null);
   const [copyFeedback, setCopyFeedback] = useState<{ userId: string; success: boolean } | null>(null);
   const requestInFlight = useRef(false);
   const copyFeedbackTimer = useRef<number | undefined>(undefined);
@@ -89,6 +90,33 @@ export function AdminOverviewPage() {
     }
     window.clearTimeout(copyFeedbackTimer.current);
     copyFeedbackTimer.current = window.setTimeout(() => setCopyFeedback(null), 2500);
+  };
+
+  const exportRegistrations = () => {
+    setExportError(null);
+    try {
+      const escapeCsv = (value: string) => `"${value.replace(/"/g, '""')}"`;
+      const rows = [
+        ['Name', 'Email', 'Account Status', 'Registration Date'],
+        ...usersRecent.map((person) => [
+          person.name ?? '',
+          person.email ?? '',
+          person.isActive === true ? 'Active' : person.isActive === false ? 'Inactive' : '',
+          person.createdAt ? formatRegistrationDate(person.createdAt) : '',
+        ]),
+      ];
+      const csv = rows.map((row) => row.map(escapeCsv).join(',')).join('\r\n');
+      const url = URL.createObjectURL(new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `tripmate-recent-registrations-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch {
+      setExportError('Could not export registrations. Please try again.');
+    }
   };
 
   const usersRecent = data?.users.recent ?? [];
@@ -151,7 +179,7 @@ export function AdminOverviewPage() {
       </section>
 
       <section className="grid gap-5 xl:grid-cols-3">
-        <Card className="xl:col-span-2"><CardHeader className="flex-row items-center justify-between"><CardTitle>Recent registrations</CardTitle><div className="flex items-center gap-3"><span className="rounded-full bg-cream-200 px-3 py-1 text-xs font-medium">{data?.users.total ?? '—'} total</span><Link to="/admin/users" aria-label="View all users" className="whitespace-nowrap text-sm font-semibold text-gold-600 hover:text-charcoal-900 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">View All Users</Link></div></CardHeader><CardContent><p className="mb-3 text-xs text-muted-foreground">Showing {usersRecent.length} recent registrations</p>{loading ? <div className="space-y-3">{[1, 2, 3].map((n) => <div key={n} className="h-12 animate-pulse rounded-lg bg-cream-100" />)}</div> : usersRecent.length ? <div className="divide-y divide-border">{usersRecent.map((person) => <div key={person._id} className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"><div><p className="text-sm font-semibold">{person.name}</p><div className="flex min-h-6 flex-wrap items-center gap-1"><p className="text-xs text-muted-foreground">{person.email || 'Email unavailable'}</p><Button type="button" variant="ghost" size="sm" className="h-6 w-6 p-0 text-muted-foreground" aria-label={`Copy ${person.name}'s email address`} title={person.email ? 'Copy email address' : 'Email address unavailable'} disabled={!person.email} onClick={(event) => void copyEmail(event, person)}><Copy className="h-3.5 w-3.5" aria-hidden="true" /></Button>{copyFeedback?.userId === person._id && <span role={copyFeedback.success ? 'status' : 'alert'} className={`text-xs ${copyFeedback.success ? 'text-emerald-700' : 'text-rose-700'}`}>{copyFeedback.success ? 'Email copied' : 'Could not copy email'}</span>}</div></div><div className="flex flex-wrap items-center justify-end gap-2"><Badge variant="secondary">{person.role.replaceAll('_', ' ')}</Badge><Badge className={person.isActive === true ? 'bg-emerald-100 text-emerald-800' : person.isActive === false ? 'bg-rose-100 text-rose-800' : 'bg-cream-200 text-charcoal-700'}>{person.isActive === true ? 'Active' : person.isActive === false ? 'Inactive' : 'Status unavailable'}</Badge><p className="w-full text-right text-xs text-muted-foreground">{formatRegistrationDate(person.createdAt)}</p></div></div>)}</div> : <EmptyPanel>No registrations found.</EmptyPanel>}</CardContent></Card>
+        <Card className="xl:col-span-2"><CardHeader className="flex-row flex-wrap items-center justify-between gap-3"><CardTitle>Recent registrations</CardTitle><div className="flex flex-wrap items-center gap-2"><span className="rounded-full bg-cream-200 px-3 py-1 text-xs font-medium">{data?.users.total ?? '—'} total</span><Link to="/admin/users" aria-label="View all users" className="whitespace-nowrap text-sm font-semibold text-gold-600 hover:text-charcoal-900 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">View All Users</Link><Button type="button" variant="outline" size="sm" disabled={loading || usersRecent.length === 0} onClick={exportRegistrations}><Download className="h-4 w-4" aria-hidden="true" />Export CSV</Button></div></CardHeader><CardContent><p className="mb-3 text-xs text-muted-foreground">Showing {usersRecent.length} recent registrations</p>{exportError && <p role="alert" className="mb-3 text-sm text-rose-700">{exportError}</p>}{loading ? <div className="space-y-3">{[1, 2, 3].map((n) => <div key={n} className="h-12 animate-pulse rounded-lg bg-cream-100" />)}</div> : usersRecent.length ? <div className="divide-y divide-border">{usersRecent.map((person) => <div key={person._id} className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"><div><p className="text-sm font-semibold">{person.name}</p><div className="flex min-h-6 flex-wrap items-center gap-1"><p className="text-xs text-muted-foreground">{person.email || 'Email unavailable'}</p><Button type="button" variant="ghost" size="sm" className="h-6 w-6 p-0 text-muted-foreground" aria-label={`Copy ${person.name}'s email address`} title={person.email ? 'Copy email address' : 'Email address unavailable'} disabled={!person.email} onClick={(event) => void copyEmail(event, person)}><Copy className="h-3.5 w-3.5" aria-hidden="true" /></Button>{copyFeedback?.userId === person._id && <span role={copyFeedback.success ? 'status' : 'alert'} className={`text-xs ${copyFeedback.success ? 'text-emerald-700' : 'text-rose-700'}`}>{copyFeedback.success ? 'Email copied' : 'Could not copy email'}</span>}</div></div><div className="flex flex-wrap items-center justify-end gap-2"><Badge variant="secondary">{person.role.replaceAll('_', ' ')}</Badge><Badge className={person.isActive === true ? 'bg-emerald-100 text-emerald-800' : person.isActive === false ? 'bg-rose-100 text-rose-800' : 'bg-cream-200 text-charcoal-700'}>{person.isActive === true ? 'Active' : person.isActive === false ? 'Inactive' : 'Status unavailable'}</Badge><p className="w-full text-right text-xs text-muted-foreground">{formatRegistrationDate(person.createdAt)}</p></div></div>)}</div> : <EmptyPanel>No registrations found.</EmptyPanel>}</CardContent></Card>
         <Card><CardHeader><CardTitle>Quick links</CardTitle></CardHeader><CardContent className="space-y-2">{modules.map(({ label, to, icon: Icon }) => <Link key={to} to={to} className="flex items-center justify-between rounded-lg px-3 py-3 text-sm font-medium transition-colors hover:bg-cream-100"><span className="flex items-center gap-3"><Icon className="h-4 w-4 text-gold-600" />{label}</span><ArrowUpRight className="h-4 w-4 text-muted-foreground" /></Link>)}</CardContent></Card>
       </section>
     </div>

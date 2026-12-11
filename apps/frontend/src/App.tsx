@@ -23,6 +23,7 @@ import { RoleDashboardPage } from '@/pages/RoleDashboardPage';
 import { UnauthorizedPage } from '@/pages/UnauthorizedPage';
 import { UserManagementPage } from '@/pages/UserManagementPage';
 import { ContentOverviewPage } from '@/pages/content/ContentOverviewPage';
+import { ArticlesPage } from '@/pages/content/ArticlesPage';
 import { useAuthStore } from '@/store/authStore';
 
 export function App() {
@@ -163,6 +164,7 @@ export function App() {
         >
           <Route element={<ContentManagerLayout />}>
             <Route path="/content" element={<ContentOverviewPage />} />
+            <Route path="/content/articles" element={<ArticlesPage />} />
           </Route>
         </Route>
 

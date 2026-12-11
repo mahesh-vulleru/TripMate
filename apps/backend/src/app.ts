@@ -8,6 +8,7 @@ import { env } from './config/env.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import authRoutes from './modules/auth/auth.routes.js';
 import adminRoutes from './modules/admin/admin.routes.js';
+import contentRoutes from './modules/content/content.routes.js';
 import demoRoutes from './modules/demo/demo.routes.js';
 import destinationRoutes from './modules/destinations/destination.routes.js';
 import healthRoutes from './modules/health/health.routes.js';
@@ -28,6 +29,7 @@ export function createApp() {
   app.use('/api/v1/health', healthRoutes);
   app.use('/api/v1/auth', authRoutes);
   app.use('/api/v1/admin', adminRoutes);
+  app.use('/api/v1/content', contentRoutes);
   app.use('/api/v1/demo', demoRoutes);
   app.use('/api/v1/destinations', destinationRoutes);
   app.use('/api/v1/packages', packageRoutes);

@@ -225,6 +225,7 @@ export function PackageDetailPage() {
                 Travelers
                 <input
                   aria-label="Travelers"
+                  aria-describedby="traveler-count-hint"
                   type="number"
                   min="1"
                   max="20"
@@ -237,6 +238,9 @@ export function PackageDetailPage() {
                   className="mt-1 h-10 w-full rounded-lg border border-input bg-card px-3 text-sm"
                 />
               </label>
+              <p id="traveler-count-hint" className="mt-1 text-xs text-muted-foreground">
+                Choose between 1 and 20 travelers.
+              </p>
 
               <p aria-live="polite" aria-atomic="true" className="mt-3 text-sm text-muted-foreground">
                 Estimated total for {travelerCount}{' '}

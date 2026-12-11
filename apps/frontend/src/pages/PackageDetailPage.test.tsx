@@ -79,7 +79,16 @@ describe('PackageDetailPage', () => {
   it('recalculates the estimated total for the selected traveler count', async () => {
     renderPage();
 
-    await screen.findByRole('spinbutton', { name: 'Travelers' });
+    const travelerInput = await screen.findByRole('spinbutton', {
+      name: 'Travelers',
+    });
+    expect(travelerInput).toHaveAttribute(
+      'aria-describedby',
+      'traveler-count-hint',
+    );
+    expect(
+      screen.getByText('Choose between 1 and 20 travelers.'),
+    ).toBeInTheDocument();
     const estimate = screen.getByText(
       (_, element) => element?.getAttribute('aria-live') === 'polite',
     );

@@ -437,7 +437,7 @@ export function UserManagementPage() {
       </Button>
       {user.isActive ? (
         <Button
-          variant="ghost"
+          variant="outline"
           size="sm"
           disabled={busyId === user.id || user.id === currentUser?.id}
           aria-label={`Deactivate ${user.name}`}
@@ -451,7 +451,10 @@ export function UserManagementPage() {
           {busyId === user.id ? (
             <Loader2 className="h-4 w-4 animate-spin" />
           ) : (
-            <UserRoundX className="h-4 w-4" />
+            <>
+              <UserRoundX className="h-4 w-4" />
+              <span>Deactivate</span>
+            </>
           )}
         </Button>
       ) : (

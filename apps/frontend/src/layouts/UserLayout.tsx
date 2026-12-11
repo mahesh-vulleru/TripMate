@@ -97,6 +97,12 @@ export function UserLayout() {
 
   return (
     <div className="flex min-h-screen bg-background text-foreground">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-card focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-charcoal-900 focus:ring-2 focus:ring-ring"
+      >
+        Skip to main content
+      </a>
       <aside className="hidden w-64 flex-col border-r border-border bg-cream-50 p-4 md:flex">
         <Link
           to="/"
@@ -154,7 +160,7 @@ export function UserLayout() {
           ))}
         </nav>
 
-        <main className="flex-1 p-4 sm:p-6">
+        <main id="main-content" tabIndex={-1} className="flex-1 p-4 sm:p-6">
           <Outlet />
         </main>
       </div>

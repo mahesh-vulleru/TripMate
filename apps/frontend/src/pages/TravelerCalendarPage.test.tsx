@@ -39,4 +39,16 @@ describe('TravelerCalendarPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Previous month' }));
     expect(screen.getByRole('heading', { name: monthName })).toBeInTheDocument();
   });
+
+  it('returns to the current month and selects today', async () => {
+    render(<MemoryRouter><TravelerCalendarPage /></MemoryRouter>);
+    await screen.findByRole('heading', { name: monthName });
+    fireEvent.click(screen.getByRole('button', { name: 'Next month' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Today' }));
+
+    expect(screen.getByRole('heading', { name: monthName })).toBeInTheDocument();
+    expect(screen.getByRole('button', { pressed: true })).toHaveAccessibleName(
+      new RegExp(`${monthName} ${now.getDate()}`)
+    );
+  });
 });

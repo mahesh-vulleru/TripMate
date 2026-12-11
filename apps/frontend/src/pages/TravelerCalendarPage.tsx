@@ -76,6 +76,12 @@ export function TravelerCalendarPage() {
     setMonth((current) => new Date(current.getFullYear(), current.getMonth() + delta, 1));
   };
 
+  const goToToday = () => {
+    const today = new Date();
+    setMonth(new Date(today.getFullYear(), today.getMonth(), 1));
+    setSelectedDate(dateKey(today.getFullYear(), today.getMonth(), today.getDate()));
+  };
+
   return <div className="mx-auto max-w-7xl space-y-6">
     <header>
       <Link to="/dashboard" className="mb-3 inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-charcoal-900"><ArrowLeft className="h-4 w-4" />Traveler overview</Link>
@@ -86,7 +92,7 @@ export function TravelerCalendarPage() {
 
     <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
       <Card>
-        <CardHeader className="flex-row items-center justify-between gap-3"><div><CardTitle>{monthLabel}</CardTitle><p className="mt-1 text-sm text-muted-foreground">Select a highlighted day to see trips in progress.</p></div><div className="flex gap-1"><Button aria-label="Previous month" variant="outline" size="sm" onClick={() => shiftMonth(-1)}><ChevronLeft className="h-4 w-4" /></Button><Button aria-label="Next month" variant="outline" size="sm" onClick={() => shiftMonth(1)}><ChevronRight className="h-4 w-4" /></Button></div></CardHeader>
+        <CardHeader className="flex-row items-center justify-between gap-3"><div><CardTitle>{monthLabel}</CardTitle><p className="mt-1 text-sm text-muted-foreground">Select a highlighted day to see trips in progress.</p></div><div className="flex gap-1"><Button variant="outline" size="sm" onClick={goToToday}>Today</Button><Button aria-label="Previous month" variant="outline" size="sm" onClick={() => shiftMonth(-1)}><ChevronLeft className="h-4 w-4" /></Button><Button aria-label="Next month" variant="outline" size="sm" onClick={() => shiftMonth(1)}><ChevronRight className="h-4 w-4" /></Button></div></CardHeader>
         <CardContent>
           {loading ? <div role="status" aria-label="Loading trip calendar" className="flex min-h-64 items-center justify-center gap-2 text-sm text-muted-foreground"><LoaderCircle className="h-4 w-4 animate-spin" />Loading your trips…</div> : !error && <div className="grid grid-cols-7 gap-1 sm:gap-2">
             {WEEKDAYS.map((day) => <div key={day} className="py-2 text-center text-xs font-semibold text-muted-foreground">{day}</div>)}

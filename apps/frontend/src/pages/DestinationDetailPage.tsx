@@ -15,6 +15,12 @@ import { recordRecentlyViewedDestination } from '@/features/explore/recentlyView
 import { getApiErrorMessage } from '@/lib/api';
 import { useAuthStore } from '@/store/authStore';
 
+function formatCreatedDate(value?: string | null) {
+  if (!value) return 'Date unavailable';
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? 'Date unavailable' : date.toLocaleDateString();
+}
+
 export function DestinationDetailPage() {
   const { slug } = useParams<{ slug: string }>();
   const user = useAuthStore((state) => state.user);
@@ -124,11 +130,17 @@ export function DestinationDetailPage() {
 
       <section className="mt-6 overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
         <div className="relative h-[22rem] sm:h-[30rem]">
-          <img
-            src={destination.imageUrl}
-            alt={`${destination.name}, ${destination.country}`}
-            className="h-full w-full object-cover"
-          />
+          {destination.imageUrl ? (
+            <img
+              src={destination.imageUrl}
+              alt={`${destination.name}, ${destination.country}`}
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            <div role="img" aria-label={`${destination.name} image unavailable`} className="flex h-full items-center justify-center bg-cream-200 text-sm text-muted-foreground">
+              Image unavailable
+            </div>
+          )}
           <div className="absolute inset-0 bg-gradient-to-t from-charcoal-900/85 via-transparent to-transparent" />
           <div className="absolute inset-x-0 bottom-0 p-6 text-cream-50 sm:p-10">
             <div className="flex flex-wrap items-center gap-2">
@@ -137,6 +149,9 @@ export function DestinationDetailPage() {
               </Badge>
               <Badge className="border-cream-50/20 bg-charcoal-900/50 text-cream-50 capitalize">
                 {destination.type}
+              </Badge>
+              <Badge className={destination.featured ? 'border-none bg-gold-400 text-charcoal-900' : 'border-cream-50/20 bg-charcoal-900/50 text-cream-50'}>
+                {typeof destination.featured === 'boolean' ? (destination.featured ? 'Featured' : 'Not featured') : 'Status unavailable'}
               </Badge>
             </div>
             <h1 className="mt-3 text-4xl font-extrabold tracking-tight sm:text-5xl">{destination.name}</h1>
@@ -217,6 +232,10 @@ export function DestinationDetailPage() {
                   <div className="flex items-start justify-between gap-4">
                     <dt className="text-muted-foreground">Budget level</dt>
                     <dd className="capitalize font-medium">{destination.budget}</dd>
+                  </div>
+                  <div className="flex items-start justify-between gap-4">
+                    <dt className="text-muted-foreground">Created</dt>
+                    <dd className="text-right font-medium">{formatCreatedDate(destination.createdAt)}</dd>
                   </div>
                 </dl>
 

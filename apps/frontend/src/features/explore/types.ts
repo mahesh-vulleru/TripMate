@@ -35,6 +35,7 @@ export interface Destination {
 
 export interface DestinationFilters {
   countries: string[];
+  locations?: string[];
 }
 
 export interface DestinationPagination {
@@ -53,6 +54,8 @@ export interface DestinationListData {
 export interface DestinationQuery {
   search?: string;
   country?: string;
+  location?: string;
+  featured?: 'true' | 'false';
   category?: DestinationCategory;
   budget?: DestinationBudget;
   type?: DestinationType;

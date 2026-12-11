@@ -8,6 +8,8 @@ import {
 export const destinationListSchema = z.object({
   search: z.string().trim().max(100).optional(),
   country: z.string().trim().max(80).optional(),
+  location: z.string().trim().max(80).optional(),
+  featured: z.enum(['true', 'false']).optional(),
   category: z.enum(DESTINATION_CATEGORIES).optional(),
   budget: z.enum(DESTINATION_BUDGETS).optional(),
   type: z.enum(DESTINATION_TYPES).optional(),

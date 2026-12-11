@@ -1,6 +1,6 @@
 import { Compass, Sparkles } from 'lucide-react';
 import { useRef } from 'react';
-import { Link, Outlet } from 'react-router-dom';
+import { Link, NavLink, Outlet } from 'react-router-dom';
 import { BackToTopButton } from '@/components/ui/BackToTopButton';
 import { Button } from '@/components/ui/Button';
 import { getDashboardPathForRole, useAuthStore } from '@/store/authStore';
@@ -40,7 +40,7 @@ export function PublicLayout() {
             {navigation.map((item) => item.anchor ? (
               <a key={item.label} href={item.to} className="text-sm font-medium text-charcoal-900 hover:underline">{item.label}</a>
             ) : (
-              <Link key={item.label} to={item.to} className="text-sm font-medium text-charcoal-900 hover:underline">{item.label}</Link>
+              <NavLink key={item.label} to={item.to} className="text-sm font-medium text-charcoal-900 hover:underline">{item.label}</NavLink>
             ))}
           </nav>
           <div className="flex items-center gap-2">
@@ -50,7 +50,7 @@ export function PublicLayout() {
                 {navigation.map((item) => item.anchor ? (
                   <a key={item.label} href={item.to} onClick={closeMobileMenu} className="rounded-lg px-3 py-2 text-sm text-charcoal-900 hover:bg-secondary">{item.label}</a>
                 ) : (
-                  <Link key={item.label} to={item.to} onClick={closeMobileMenu} className="rounded-lg px-3 py-2 text-sm text-charcoal-900 hover:bg-secondary">{item.label}</Link>
+                  <NavLink key={item.label} to={item.to} onClick={closeMobileMenu} className="rounded-lg px-3 py-2 text-sm text-charcoal-900 hover:bg-secondary">{item.label}</NavLink>
                 ))}
               </nav>
             </details>

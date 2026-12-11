@@ -172,6 +172,8 @@ export function UserManagementPage() {
     null
   );
   const [selected, setSelected] = useState<ManagedUser | null>(null);
+  const [confirmDeleteUser, setConfirmDeleteUser] =
+    useState<ManagedUser | null>(null);
   const [detailsLoading, setDetailsLoading] = useState(false);
   const [form, setForm] = useState({
     name: '',
@@ -363,14 +365,9 @@ export function UserManagementPage() {
     }
   };
 
-  const deleteUser = async (user: ManagedUser) => {
-    if (
-      !window.confirm(
-        `Delete ${user.name} (${user.email}) permanently? This cannot be undone.`
-      )
-    ) {
-      return;
-    }
+  const deleteUser = async () => {
+    if (!confirmDeleteUser) return;
+    const user = confirmDeleteUser;
 
     setBusyId(user.id);
     setActionError(null);
@@ -378,6 +375,7 @@ export function UserManagementPage() {
 
     try {
       await apiClient.delete(`/admin/users/${user.id}`);
+      setConfirmDeleteUser(null);
       setNotice('User deleted successfully.');
 
       if (users.length === 1 && page > 1) {
@@ -491,7 +489,10 @@ export function UserManagementPage() {
             : undefined
         }
         className="text-destructive hover:bg-destructive/10"
-        onClick={() => void deleteUser(user)}
+        onClick={() => {
+          setConfirmDeleteUser(user);
+          setActionError(null);
+        }}
       >
         <Trash2 className="h-4 w-4" />
       </Button>
@@ -1022,6 +1023,50 @@ export function UserManagementPage() {
           </div>
         </Dialog>
       ) : null}
+
+      {confirmDeleteUser && (
+        <Dialog
+          title="Delete user?"
+          onClose={() => {
+            if (busyId !== confirmDeleteUser.id) setConfirmDeleteUser(null);
+          }}
+        >
+          <p className="text-sm leading-6 text-muted-foreground">
+            Are you sure you want to delete{' '}
+            <span className="font-semibold text-charcoal-900">
+              {confirmDeleteUser.name}
+            </span>{' '}
+            ({confirmDeleteUser.email})? This action cannot be undone.
+          </p>
+          {actionError && (
+            <p
+              role="alert"
+              className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-800"
+            >
+              {actionError}
+            </p>
+          )}
+          <div className="mt-6 flex justify-end gap-2">
+            <Button
+              variant="outline"
+              disabled={busyId === confirmDeleteUser.id}
+              onClick={() => setConfirmDeleteUser(null)}
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              disabled={busyId === confirmDeleteUser.id}
+              onClick={() => void deleteUser()}
+            >
+              {busyId === confirmDeleteUser.id && (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              )}
+              {busyId === confirmDeleteUser.id ? 'Deleting…' : 'Confirm Delete'}
+            </Button>
+          </div>
+        </Dialog>
+      )}
     </div>
   );
 }

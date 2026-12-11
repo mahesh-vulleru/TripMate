@@ -28,4 +28,22 @@ describe('UserLayout navigation', () => {
     expect(desktopNav.getByRole('link', { name: 'Explore destinations' })).toHaveAttribute('href', '/explore');
     expect(screen.getByRole('navigation', { name: 'Quick traveler navigation' })).toBeInTheDocument();
   });
+
+  it('provides a skip link to the main content', () => {
+    render(
+      <MemoryRouter initialEntries={['/dashboard']}>
+        <Routes>
+          <Route element={<UserLayout />}>
+            <Route path="/dashboard" element={<h1>Dashboard</h1>} />
+          </Route>
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByRole('link', { name: 'Skip to main content' })).toHaveAttribute(
+      'href',
+      '#main-content',
+    );
+    expect(screen.getByRole('main')).toHaveAttribute('id', 'main-content');
+  });
 });

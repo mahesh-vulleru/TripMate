@@ -35,41 +35,4 @@ describe('PublicLayout', () => {
 
     const menu = screen.getByText('Menu').closest('details');
     fireEvent.click(screen.getByText('Menu'));
-    expect(menu).toHaveAttribute('open');
-
-    fireEvent.click(
-      within(
-        screen.getByRole('navigation', { name: 'Mobile public navigation' })
-      ).getByRole('link', { name: 'Travel packages' })
-    );
-
-    expect(await screen.findByRole('heading', { name: 'Packages' })).toBeInTheDocument();
-    expect(menu).not.toHaveAttribute('open');
-  });
-
-  it('marks the active page in both public navigation menus', () => {
-    render(
-      <MemoryRouter initialEntries={['/packages']}>
-        <Routes>
-          <Route element={<PublicLayout />}>
-            <Route path="/packages" element={<h1>Packages</h1>} />
-          </Route>
-        </Routes>
-      </MemoryRouter>
-    );
-
-    expect(
-      within(screen.getByRole('navigation', { name: 'Public navigation' })).getByRole(
-        'link',
-        { name: 'Travel packages' }
-      )
-    ).toHaveAttribute('aria-current', 'page');
-
-    fireEvent.click(screen.getByText('Menu'));
-    expect(
-      within(
-        screen.getByRole('navigation', { name: 'Mobile public navigation' })
-      ).getByRole('link', { name: 'Travel packages' })
-    ).toHaveAttribute('aria-current', 'page');
-  });
-});
+    expect(menu).toHaveAttribute

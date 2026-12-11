@@ -1,4 +1,5 @@
 import { Compass, Sparkles } from 'lucide-react';
+import { useRef } from 'react';
 import { Link, Outlet } from 'react-router-dom';
 import { BackToTopButton } from '@/components/ui/BackToTopButton';
 import { Button } from '@/components/ui/Button';
@@ -6,6 +7,10 @@ import { getDashboardPathForRole, useAuthStore } from '@/store/authStore';
 
 export function PublicLayout() {
   const { user, logout } = useAuthStore();
+  const mobileMenuRef = useRef<HTMLDetailsElement>(null);
+  const closeMobileMenu = () => {
+    if (mobileMenuRef.current) mobileMenuRef.current.open = false;
+  };
   const navigation = [
     { label: 'Explore destinations', to: '/explore' },
     { label: 'Popular destinations', to: '/#popular-destinations', anchor: true },
@@ -39,13 +44,13 @@ export function PublicLayout() {
             ))}
           </nav>
           <div className="flex items-center gap-2">
-            <details className="relative lg:hidden">
+            <details ref={mobileMenuRef} className="relative lg:hidden">
               <summary className="cursor-pointer list-none rounded-lg border border-border px-3 py-2 text-sm font-semibold text-charcoal-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Menu</summary>
               <nav aria-label="Mobile public navigation" className="absolute right-0 top-12 z-40 grid min-w-56 gap-1 rounded-xl border border-border bg-card p-2 shadow-lg">
                 {navigation.map((item) => item.anchor ? (
-                  <a key={item.label} href={item.to} className="rounded-lg px-3 py-2 text-sm text-charcoal-900 hover:bg-secondary">{item.label}</a>
+                  <a key={item.label} href={item.to} onClick={closeMobileMenu} className="rounded-lg px-3 py-2 text-sm text-charcoal-900 hover:bg-secondary">{item.label}</a>
                 ) : (
-                  <Link key={item.label} to={item.to} className="rounded-lg px-3 py-2 text-sm text-charcoal-900 hover:bg-secondary">{item.label}</Link>
+                  <Link key={item.label} to={item.to} onClick={closeMobileMenu} className="rounded-lg px-3 py-2 text-sm text-charcoal-900 hover:bg-secondary">{item.label}</Link>
                 ))}
               </nav>
             </details>

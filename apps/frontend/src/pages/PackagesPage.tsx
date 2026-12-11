@@ -109,7 +109,7 @@ export function PackagesPage() {
       </section>
 
       <section className="mt-9 space-y-6" aria-labelledby="package-results-heading">
-        <div className="flex flex-wrap gap-2" aria-label="Package list">
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Package list">
           <Button type="button" variant={showSaved ? 'outline' : 'default'} aria-pressed={!showSaved} onClick={() => setShowSaved(false)}>All packages</Button>
           <Button type="button" variant={showSaved ? 'default' : 'outline'} aria-pressed={showSaved} onClick={() => setShowSaved(true)}>Saved packages ({savedSlugs.length})</Button>
         </div>
@@ -128,7 +128,7 @@ export function PackagesPage() {
 
         {showSaved ? savedLoading ? <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" role="status" aria-label="Loading saved packages">{Array.from({ length: 2 }, (_, index) => <div key={index} className="animate-pulse rounded-xl border border-border bg-card p-6"><div className="h-5 w-2/3 rounded bg-cream-200" /></div>)}</div>
           : savedError ? <Card><CardContent className="py-12 text-center"><p role="alert" className="text-sm text-destructive">{savedError}</p><Button className="mt-3" variant="outline" onClick={() => setSavedSlugs([...savedSlugs])}>Try again</Button></CardContent></Card>
-            : savedPackages.length === 0 ? <Card><CardContent className="py-12 text-center"><h3 className="text-lg font-bold text-charcoal-900">No saved packages yet</h3><p className="mt-2 text-sm text-muted-foreground">Save a package to keep it handy for later.</p></CardContent></Card>
+            : savedPackages.length === 0 ? <Card><CardContent className="py-12 text-center"><h3 className="text-lg font-bold text-charcoal-900">No saved packages yet</h3><p className="mt-2 text-sm text-muted-foreground">Save a package to keep it handy for later.</p><Button className="mt-4" variant="outline" onClick={() => setShowSaved(false)}>Browse all packages</Button></CardContent></Card>
               : <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{savedPackages.map((travelPackage) => <PackageCard key={travelPackage.id} travelPackage={travelPackage} />)}</div>
           : isLoading ? <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" role="status" aria-label="Loading travel packages">{Array.from({ length: 3 }, (_, index) => <div key={index} className="animate-pulse overflow-hidden rounded-xl border border-border bg-card"><div className="h-56 bg-cream-200" /><div className="space-y-3 p-5"><div className="h-5 w-2/3 rounded bg-cream-200" /><div className="h-4 w-full rounded bg-cream-200" /></div></div>)}</div>
           : error ? <Card><CardContent className="flex flex-col items-center gap-3 py-14 text-center"><AlertCircle className="h-8 w-8 text-destructive" /><h3 className="font-semibold text-charcoal-900">We could not load travel packages</h3><p role="alert" className="text-sm text-muted-foreground">{error}</p><Button variant="outline" onClick={() => setRetry((value) => value + 1)}>Try again</Button></CardContent></Card>

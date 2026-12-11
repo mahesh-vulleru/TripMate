@@ -106,6 +106,10 @@ describe('MyTripsPage', () => {
 
     renderPage();
     await screen.findByText('Your next trip starts here');
+    expect(screen.getByRole('link', { name: 'Explore destinations' })).toHaveAttribute(
+      'href',
+      '/explore',
+    );
     fireEvent.click(screen.getByRole('button', { name: /^Add a trip$/ }));
     fireEvent.change(screen.getByLabelText('Trip name'), {
       target: { value: 'Coastal weekend' },

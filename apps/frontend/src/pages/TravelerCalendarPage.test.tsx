@@ -31,6 +31,15 @@ describe('TravelerCalendarPage', () => {
     expect(apiClient.get).toHaveBeenCalledWith('/trips/overview', { signal: expect.any(AbortSignal) });
   });
 
+  it('marks today for assistive technology', async () => {
+    render(<MemoryRouter><TravelerCalendarPage /></MemoryRouter>);
+    await screen.findByRole('heading', { name: monthName });
+
+    expect(screen.getByRole('button', { current: 'date' })).toHaveAccessibleName(
+      new RegExp(`${monthName} ${now.getDate()}`)
+    );
+  });
+
   it('supports moving between months', async () => {
     render(<MemoryRouter><TravelerCalendarPage /></MemoryRouter>);
     await screen.findByRole('heading', { name: monthName });

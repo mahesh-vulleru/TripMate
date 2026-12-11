@@ -71,6 +71,8 @@ export function TravelerCalendarPage() {
 
   const selectedTrips = trips.filter((trip) => selectedDate >= trip.startDate && selectedDate <= trip.endDate);
   const monthLabel = new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric' }).format(month);
+  const today = new Date();
+  const todayKey = dateKey(today.getFullYear(), today.getMonth(), today.getDate());
 
   const shiftMonth = (delta: number) => {
     setMonth((current) => new Date(current.getFullYear(), current.getMonth() + delta, 1));
@@ -90,7 +92,7 @@ export function TravelerCalendarPage() {
         <CardContent>
           {loading ? <div role="status" aria-label="Loading trip calendar" className="flex min-h-64 items-center justify-center gap-2 text-sm text-muted-foreground"><LoaderCircle className="h-4 w-4 animate-spin" />Loading your trips…</div> : !error && <div className="grid grid-cols-7 gap-1 sm:gap-2">
             {WEEKDAYS.map((day) => <div key={day} className="py-2 text-center text-xs font-semibold text-muted-foreground">{day}</div>)}
-            {cells.map((cell, index) => cell ? <button key={cell.key} type="button" aria-label={`${monthLabel} ${cell.day}${cell.dayTrips.length ? `, ${cell.dayTrips.length} ${cell.dayTrips.length === 1 ? 'trip' : 'trips'}` : ''}`} aria-pressed={selectedDate === cell.key} onClick={() => setSelectedDate(cell.key)} className={`flex min-h-16 flex-col items-center rounded-lg border p-1.5 text-sm transition-colors sm:min-h-20 sm:p-2 ${selectedDate === cell.key ? 'border-charcoal-900 bg-charcoal-900 text-cream-50' : cell.dayTrips.length ? 'border-gold-500/60 bg-primary/15 text-charcoal-900 hover:bg-primary/25' : 'border-transparent hover:border-border hover:bg-cream-100'}`}><span className="font-semibold">{cell.day}</span>{cell.dayTrips.length > 0 && <span className={`mt-1 rounded-full px-1.5 text-[10px] font-bold ${selectedDate === cell.key ? 'bg-cream-50 text-charcoal-900' : 'bg-gold-400 text-charcoal-900'}`}>{cell.dayTrips.length} trip{cell.dayTrips.length === 1 ? '' : 's'}</span>}</button> : <div key={`blank-${index}`} aria-hidden="true" className="min-h-16 sm:min-h-20" />)}
+            {cells.map((cell, index) => cell ? <button key={cell.key} type="button" aria-label={`${monthLabel} ${cell.day}${cell.dayTrips.length ? `, ${cell.dayTrips.length} ${cell.dayTrips.length === 1 ? 'trip' : 'trips'}` : ''}`} aria-current={cell.key === todayKey ? 'date' : undefined} aria-pressed={selectedDate === cell.key} onClick={() => setSelectedDate(cell.key)} className={`flex min-h-16 flex-col items-center rounded-lg border p-1.5 text-sm transition-colors sm:min-h-20 sm:p-2 ${selectedDate === cell.key ? 'border-charcoal-900 bg-charcoal-900 text-cream-50' : cell.dayTrips.length ? 'border-gold-500/60 bg-primary/15 text-charcoal-900 hover:bg-primary/25' : 'border-transparent hover:border-border hover:bg-cream-100'}`}><span className="font-semibold">{cell.day}</span>{cell.dayTrips.length > 0 && <span className={`mt-1 rounded-full px-1.5 text-[10px] font-bold ${selectedDate === cell.key ? 'bg-cream-50 text-charcoal-900' : 'bg-gold-400 text-charcoal-900'}`}>{cell.dayTrips.length} trip{cell.dayTrips.length === 1 ? '' : 's'}</span>}</button> : <div key={`blank-${index}`} aria-hidden="true" className="min-h-16 sm:min-h-20" />)}
           </div>}
           {!loading && !error && trips.length === 0 && <p className="mt-4 text-center text-sm text-muted-foreground">No trips yet. <Link to="/dashboard" className="font-semibold text-charcoal-900 underline">Plan one from your overview.</Link></p>}
         </CardContent>
